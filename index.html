@@ -225,6 +225,87 @@
   #menuScreen { overflow-y:auto; justify-content:safe center; }
   #menuFoot { margin-top:6px; flex-shrink:0; text-align:center; font:700 12px -apple-system,"Segoe UI",system-ui,sans-serif; color:#5b5463; }
   #menuFoot a, #menuFoot button { color:#5b5463; text-decoration:underline; background:none; border:0; font:inherit; cursor:pointer; padding:4px 6px; }
+
+  /* ---- tournament ---- */
+  #tourneyScreen { justify-content:flex-start; overflow-y:auto; padding:14px 14px 24px; }
+  #tourney { width:100%; }
+  .t-wrap { width:100%; display:flex; flex-direction:column; gap:10px; position:relative; }
+  .t-wrap.c { align-items:center; text-align:center; }
+  .t-wrap .btn { margin:2px auto 0; }
+  .t-h { font-weight:900; font-size:26px; color:#1b1b1b; text-align:center; margin:0; }
+  .t-sub { font-weight:600; color:#4a4552; text-align:center; font-size:14px; margin:0; }
+  .t-label { font-weight:900; font-size:12px; letter-spacing:1.5px; color:#4a4552; text-transform:uppercase; }
+  .t-row2 { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+  .t-row2.c { justify-content:center; } .t-row2.wrap { flex-wrap:wrap; align-items:flex-start; }
+  .t-row2.btns .btn { flex:1; margin:0; }
+  .t-top { display:flex; align-items:center; justify-content:space-between; }
+  .t-round { font-weight:900; font-size:19px; letter-spacing:1px; color:#fff; background:#ff5fa2; border:3px solid #1b1b1b; border-radius:12px;
+    box-shadow:0 4px 0 #1b1b1b; padding:5px 16px; transform:rotate(-2deg); }
+  .t-mini { border:3px solid #1b1b1b; background:#fff; border-radius:10px; box-shadow:0 3px 0 #1b1b1b; padding:5px 11px; font:900 13px inherit; font-family:inherit; cursor:pointer; color:#1b1b1b; }
+  .t-mini:active { transform:translateY(2px); box-shadow:0 1px 0 #1b1b1b; }
+  .t-seg { display:flex; gap:8px; } .t-seg button { flex:1; border:3px solid #1b1b1b; border-radius:10px; background:#fff; font:900 18px inherit; font-family:inherit; padding:7px; cursor:pointer; }
+  .t-seg button.on { background:#ffd23f; } .t-seg button:disabled { opacity:.4; cursor:not-allowed; }
+  .t-chips { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; }
+  .t-chip { display:flex; align-items:center; gap:7px; border:2.5px solid #1b1b1b; border-radius:10px; background:rgba(255,255,255,.55); padding:5px 8px;
+    font:800 12px inherit; font-family:inherit; text-align:left; cursor:pointer; min-width:0; color:#1b1b1b; }
+  .t-chip span:last-child { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .t-chip.on { background:#b8e986; box-shadow:0 3px 0 #1b1b1b; }
+  .t-how { font-size:12px; color:#5b5463; font-weight:600; margin:0; line-height:1.45; }
+  .t-ball { display:inline-flex !important; flex:0 0 auto !important; flex-direction:row !important; overflow:visible !important; align-items:center; justify-content:center; text-align:center !important; border-radius:50%; border:3px solid #1b1b1b; color:#fff; font-weight:900; flex-shrink:0;
+    text-shadow:-1.5px -1.5px 0 #1b1b1b,1.5px -1.5px 0 #1b1b1b,-1.5px 1.5px 0 #1b1b1b,1.5px 1.5px 0 #1b1b1b; box-shadow:0 3px 0 rgba(27,27,27,.3); }
+  .t-stats { display:flex; background:#1b1b22; border-radius:14px; border:3px solid #1b1b1b; color:#fff; width:100%; }
+  .t-stats > div { flex:1; text-align:center; padding:8px 4px; border-right:1px solid #3a3a46; min-width:0; }
+  .t-stats > div:last-child { border-right:0; }
+  .t-stats small { display:block; font-size:10px; font-weight:900; letter-spacing:1.2px; color:#9a96a6; }
+  .t-stats b { font-size:20px; font-weight:900; } .t-stats .y, .t-pay2 .y { color:#ffd23f; } .t-pay2 .g { color:#2ecc71; }
+  .t-stats.lite { background:#fff; color:#1b1b1b; } .t-stats.lite > div { border-color:#e3dfe8; } .t-stats.lite small { color:#6b6375; }
+  .t-now { background:#ffd23f; border:2.5px solid #1b1b1b; border-radius:8px; font-weight:900; font-size:11px; padding:2px 8px; box-shadow:0 2px 0 #1b1b1b; }
+  .t-card { display:flex; align-items:stretch; background:#fff; border:3px solid #1b1b1b; border-radius:16px; box-shadow:0 5px 0 #1b1b1b; position:relative; }
+  .t-side { flex:1; display:flex; flex-direction:column; align-items:center; gap:4px; padding:14px 6px 12px; background:none; border:0; cursor:pointer; font-family:inherit; border-radius:13px; min-width:0; }
+  .t-side.picked { background:#fff6cf; }
+  .t-name { font-weight:900; font-size:15px; text-align:center; text-shadow:-1px -1px 0 #1b1b1b,1px -1px 0 #1b1b1b,-1px 1px 0 #1b1b1b,1px 1px 0 #1b1b1b; letter-spacing:.5px; overflow-wrap:anywhere; }
+  .t-wl { font-weight:800; color:#5b5463; font-size:12px; } .t-pay { font-weight:900; color:#1a9c4a; font-size:15px; }
+  .t-tags { display:flex; flex-wrap:wrap; justify-content:center; gap:4px; }
+  .t-vs { position:absolute; left:50%; top:38%; transform:translate(-50%,-50%) rotate(-6deg); background:#e84a5f; color:#fff; font-weight:900; font-size:14px;
+    border:3px solid #1b1b1b; border-radius:10px; padding:4px 7px; box-shadow:0 3px 0 #1b1b1b; pointer-events:none; }
+  .t-tag { font-weight:900; font-size:10px; letter-spacing:.8px; padding:3px 7px; border-radius:7px; border:2px solid #1b1b1b; color:#fff; white-space:nowrap; }
+  .t-fav { background:#1e9bd7; } .t-dog { background:#1a9c4a; } .t-even { background:#6b6375; } .t-hot { background:#f2711c; } .t-cold { background:#17b3c9; } .t-loyal { background:#e0479e; }
+  .t-pickTag2 { font-weight:900; font-size:11px; color:#a07800; } .t-pickTag { color:#ffd23f; -webkit-text-stroke:1px #1b1b1b; }
+  .t-hint { text-align:center; font-weight:700; font-size:13px; color:#4a4552; margin:0; } .t-hint.s { font-size:11.5px; color:#6b6375; }
+  .t-sm { font-size:15px !important; padding:9px !important; }
+  .t-up { display:flex; align-items:center; gap:7px; background:rgba(255,255,255,.65); border:2.5px solid #1b1b1b; border-radius:12px; padding:7px 10px; font-weight:900; font-size:12px; }
+  .t-up small { font-size:10px; color:#6b6375; width:44px; flex-shrink:0; } .t-up span { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; text-shadow:0 0 1px #1b1b1b; }
+  .t-up span:nth-of-type(3) { text-align:right; } .t-up i { color:#8d8796; font-style:normal; }
+  .t-link { background:none; border:0; text-decoration:underline; font:700 12px inherit; font-family:inherit; color:#6b6375; cursor:pointer; margin-top:4px; align-self:center; }
+  .t-flash { text-align:center; font-weight:900; padding:8px; border-radius:10px; border:2.5px solid #1b1b1b; background:#fff; }
+  .t-flash.ok { background:#c9f2d6; color:#13733a; } .t-flash.bad { background:#ffd9dc; color:#b3202c; }
+  .t-sheetBg { position:fixed; inset:0; background:rgba(20,18,26,.55); z-index:40; }
+  .t-sheet { position:fixed; left:50%; bottom:0; transform:translateX(-50%); width:min(520px,100%); max-height:88vh; overflow-y:auto; z-index:41; background:#fff;
+    border:3px solid #1b1b1b; border-bottom:0; border-radius:22px 22px 0 0; padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px)); display:flex; flex-direction:column; gap:10px; }
+  .t-sheetBall { display:flex; justify-content:center; }
+  .t-sheet h3 { margin:0; text-align:center; font-weight:900; font-size:24px; letter-spacing:.5px; text-shadow:-1.5px -1.5px 0 #1b1b1b,1.5px -1.5px 0 #1b1b1b,-1.5px 1.5px 0 #1b1b1b,1.5px 1.5px 0 #1b1b1b; }
+  .t-vsline { text-align:center; font-weight:900; font-size:13px; color:#4a4552; } .t-vsline span { color:#fff; padding:1px 6px; border-radius:5px; border:2px solid #1b1b1b; }
+  .t-pay2 { display:flex; background:#1b1b22; border-radius:14px; color:#fff; } .t-pay2 > div { flex:1; text-align:center; padding:9px; } .t-pay2 > div + div { border-left:1px solid #3a3a46; }
+  .t-pay2 small { display:block; font-size:10px; font-weight:900; letter-spacing:1.2px; color:#9a96a6; } .t-pay2 b { font-size:22px; font-weight:900; }
+  .t-box { background:#f3f0f6; border-radius:14px; padding:10px 12px; display:flex; flex-direction:column; gap:8px; }
+  .t-rec { display:flex; align-items:center; gap:8px; } .t-rec small { font-weight:800; font-size:11px; color:#1b1b1b; text-align:right; min-width:104px; line-height:1.3; }
+  .t-bar { flex:1; height:12px; border:2.5px solid #1b1b1b; border-radius:8px; background:#fff; overflow:hidden; } .t-bar i { display:block; height:100%; }
+  .t-hrow { display:flex; align-items:center; gap:9px; } .t-hrow span { flex:1; display:flex; flex-direction:column; font-size:13px; } .t-hrow small { color:#6b6375; font-weight:700; }
+  .t-hrow em { font-style:normal; font-weight:900; font-size:11px; color:#fff; border:2px solid #1b1b1b; border-radius:7px; padding:2px 8px; }
+  .t-hrow em.w { background:#1a9c4a; } .t-hrow em.l { background:#d63031; }
+  .t-bracket { display:flex; gap:10px; overflow-x:auto; padding-bottom:6px; }
+  .t-col { display:flex; flex-direction:column; gap:8px; min-width:132px; }
+  .t-colm { flex:1; display:flex; flex-direction:column; justify-content:space-around; gap:10px; }
+  .t-bmatch { background:#fff; border:2.5px solid #1b1b1b; border-radius:10px; overflow:hidden; box-shadow:0 3px 0 #1b1b1b; }
+  .t-bm { display:flex; align-items:center; gap:5px; padding:5px 7px; font-weight:800; font-size:11.5px; min-width:0; }
+  .t-bm + .t-bm { border-top:1.5px solid #e3dfe8; } .t-bm span { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .t-bm.won { background:#fff6cf; font-weight:900; } .t-bm.lost { opacity:.45; } .t-bm.tbd { color:#9a96a6; justify-content:center; } .t-bm em { font-style:normal; }
+  .t-seeds { display:flex; flex-direction:column; gap:6px; }
+  .t-seed { display:flex; align-items:center; gap:9px; background:#fff; border:2.5px solid #1b1b1b; border-radius:12px; padding:6px 10px; font-weight:900; }
+  .t-seed > b { width:22px; text-align:center; } .t-seed span { flex:1; min-width:0; text-shadow:0 0 1px #1b1b1b; } .t-seed small { font-size:11px; color:#5b5463; font-weight:800; }
+  .t-seed.out { opacity:.45; }
+  .t-trophy { font-size:64px; line-height:1; filter:drop-shadow(0 4px 0 rgba(27,27,27,.35)); animation:bob 1.6s ease-in-out infinite; }
+  #speedBtn { position:absolute; right:10px; top:10px; z-index:6; width:auto; margin:0; padding:6px 12px; font-size:13px; }
 </style>
 </head>
 <body>
@@ -249,10 +330,14 @@
     <button class="btn orange" id="btnRoyale">👑 Battle Royale</button>
     <button class="btn" id="btn2v2" style="background:#9ad1f5">🤝 2v2 Team Battle</button>
     <button class="btn" id="btnBoss" style="background:#ff8a65">👹 Boss Battle</button>
+    <button class="btn" id="btnTourney" style="background:#ffd23f">🏆 Tournament</button>
     <button class="btn" id="btnBotLab" style="background:#b8e986">🤖 Bot Lab</button>
     <button class="btn gray" id="btnInfoMenu">📖 Fighters</button>
     <div id="menuFoot"><a id="lnkPrivacy" href="privacy.html" target="_blank" rel="noopener">Privacy</a><button id="btnCookies" type="button" hidden>Cookie settings</button></div>
   </div>
+
+  <!-- TOURNAMENT -->
+  <div id="tourneyScreen" class="screen hidden"><div id="tourney"></div></div>
 
   <!-- FIGHTER INFO -->
   <div id="infoScreen" class="screen hidden">
@@ -285,12 +370,14 @@
     <div id="nameBar"></div>
     <div id="canvasWrap">
       <canvas id="cv"></canvas>
+      <button class="btn gray hidden" id="speedBtn" type="button">⏩ 1×</button>
       <div id="announce"><span id="announceText"></span></div>
       <div id="winnerOverlay" class="hidden">
         <div id="winnerText"></div>
         <div id="mvpText" style="margin-top:6px;font-weight:900;font-size:16px;color:#a07800;text-shadow:0 1px 0 #fff"></div>
         <button class="btn pink" id="btnRematch">Rematch</button>
         <button class="btn gray" id="btnMenu">Menu</button>
+        <button class="btn orange hidden" id="btnTContinue">Continue ▶</button>
       </div>
     </div>
     <div id="statusBar"></div>
@@ -1047,7 +1134,7 @@ const FIGHTER_INFO={
 
 /* ============ DOM ============ */
 const $ = id => document.getElementById(id);
-const screens = { menu:$('menuScreen'), select:$('selectScreen'), game:$('gameScreen'), info:$('infoScreen'), botlab:$('botlabScreen') };
+const screens = { menu:$('menuScreen'), select:$('selectScreen'), game:$('gameScreen'), info:$('infoScreen'), botlab:$('botlabScreen'), tourney:$('tourneyScreen') };
 function show(name){ for(const k in screens) screens[k].classList.toggle('hidden', k!==name); if(window.BWAds) BWAds.onScreen(name); }
 
 const cv = $('cv'), ctx = cv.getContext('2d');
@@ -1108,6 +1195,7 @@ function applyLang(){
   $('btnRoyale').textContent=T('royale');
   $('btn2v2').textContent=T('team');
   $('btnBoss').textContent=T('bossBtn');
+  if(window.TOURNEY_READY){ $('btnTourney').textContent=TX('menu'); if(!screens.tourney.classList.contains('hidden')) TOURNEY.render(); }
   $('btnBotLab').textContent=BT('menuBtn');
   if(window.BWAds) BWAds.lang();
   if(typeof BotLab!=='undefined' && !screens.botlab.classList.contains('hidden')) renderBotLab();
@@ -1612,7 +1700,7 @@ $('btn2v2').addEventListener('click',()=>{ ac(); mode='2v2'; duelPicks=[]; [...g
 $('btnBoss').addEventListener('click',()=>{ ac(); mode='boss'; duelPicks=[]; [...grid.children].forEach(c=>c.classList.remove('p1','p2')); $('btnFight').classList.add('hidden'); updateSelectHint(); show('select'); });
 $('btnBackSel').addEventListener('click',()=>show('menu'));
 $('btnFight').addEventListener('click',()=>startGame(duelPicks.slice()));
-$('backBtn').addEventListener('click',()=>{ stopGame(); show('menu'); });
+$('backBtn').addEventListener('click',()=>{ stopGame(); if(game && game.tourney && !game.over){ show('tourney'); TOURNEY.render(); } else if(game && game.tourney){ TOURNEY.continueAfter(); } else show('menu'); });
 $('btnMenu').addEventListener('click',()=>{ stopGame(); Ads.between('to_menu',()=>show('menu')); });
 $('btnRematch').addEventListener('click',()=>{ const r=game.roster.slice(); Ads.between('rematch',()=>startGame(r)); });
 
@@ -1684,6 +1772,7 @@ function startGame(roster){
   ac();
   show('game'); sizeCanvas();
   $('winnerOverlay').classList.add('hidden');
+  $('speedBtn').classList.add('hidden'); $('btnTContinue').classList.add('hidden'); $('btnRematch').classList.remove('hidden'); $('btnMenu').classList.remove('hidden');
 
   const teamMode = (mode==='2v2');
   const bossMode = (mode==='boss');
@@ -2224,6 +2313,7 @@ function killFighter(f){
 
 function endGame(winner){
   game.over=true;
+  if(game.tourney){ if(!game.tInstant) setTimeout(()=>{ if(game && game.tourney && !screens.game.classList.contains('hidden')) TOURNEY.onEnd(); },900); return; }
   setTimeout(()=>{
     $('winnerText').textContent = winner ? winner.def.name+T('wins') : T('draw');
     $('winnerText').style.color = winner ? winner.def.color : '#fff';
@@ -2992,8 +3082,8 @@ function loop(t){
   rafId=requestAnimationFrame(loop);
   let dt=(t-lastT)/1000; lastT=t;
   if(dt>0.05) dt=0.05;
-  if(game.slowmo>0){ game.slowmo-=dt; dt*=0.3; }
-  update(dt);
+  const reps=(game.tourney && typeof TOURNEY!=='undefined')?TOURNEY.speed:1;   // tournament fast-forward
+  for(let i=0;i<reps;i++){ let d=dt; if(game.slowmo>0){ game.slowmo-=d; d*=0.3; } update(d); }
   draw();
 }
 
@@ -7124,6 +7214,320 @@ const Ads = {
   }
 };
 window.BWAds=Ads; Ads.init();
+
+/* ================= TOURNAMENT + PICK YOUR WINNER =================
+   Single-elimination brackets (8 or 16), points for correct picks.
+   Odds start from simulated head-to-head records (30 duels per pairing, H2H_PRIOR)
+   and shift with the results this player sees. Everything is stored in this browser. */
+const H2H_PRIOR={"thor|aspawa":[3,27],"thor|woddy":[10,20],"thor|denji":[10,20],"thor|seishiro":[7,23],"thor|labu":[4,26],"thor|emmerich":[5,25],"thor|hiroshi":[10,20],"thor|unmei":[6,24],"thor|tyranox":[13,17],"thor|dante":[4,26],"thor|flash":[8,22],"thor|messi":[2,28],"thor|jhin":[5,25],"thor|logan":[0,30],"thor|viego":[11,19],"thor|strange":[1,29],"aspawa|woddy":[7,23],"aspawa|denji":[23,6],"aspawa|seishiro":[15,15],"aspawa|labu":[14,16],"aspawa|emmerich":[11,19],"aspawa|hiroshi":[16,14],"aspawa|unmei":[16,14],"aspawa|tyranox":[18,12],"aspawa|dante":[20,10],"aspawa|flash":[2,28],"aspawa|messi":[12,18],"aspawa|jhin":[9,21],"aspawa|logan":[0,30],"aspawa|viego":[23,7],"aspawa|strange":[7,23],"woddy|denji":[14,16],"woddy|seishiro":[23,7],"woddy|labu":[20,10],"woddy|emmerich":[19,11],"woddy|hiroshi":[17,13],"woddy|unmei":[26,4],"woddy|tyranox":[14,16],"woddy|dante":[23,7],"woddy|flash":[23,7],"woddy|messi":[27,3],"woddy|jhin":[14,16],"woddy|logan":[3,27],"woddy|viego":[21,9],"woddy|strange":[11,19],"denji|seishiro":[12,18],"denji|labu":[4,26],"denji|emmerich":[6,24],"denji|hiroshi":[10,20],"denji|unmei":[14,16],"denji|tyranox":[13,17],"denji|dante":[11,19],"denji|flash":[6,24],"denji|messi":[14,16],"denji|jhin":[8,22],"denji|logan":[0,30],"denji|viego":[15,15],"denji|strange":[2,28],"seishiro|labu":[12,18],"seishiro|emmerich":[11,19],"seishiro|hiroshi":[9,21],"seishiro|unmei":[15,15],"seishiro|tyranox":[14,16],"seishiro|dante":[22,8],"seishiro|flash":[2,28],"seishiro|messi":[16,14],"seishiro|jhin":[11,19],"seishiro|logan":[0,30],"seishiro|viego":[18,12],"seishiro|strange":[3,27],"labu|emmerich":[13,17],"labu|hiroshi":[25,5],"labu|unmei":[19,11],"labu|tyranox":[25,5],"labu|dante":[25,5],"labu|flash":[3,27],"labu|messi":[24,6],"labu|jhin":[15,15],"labu|logan":[1,29],"labu|viego":[29,1],"labu|strange":[13,17],"emmerich|hiroshi":[20,10],"emmerich|unmei":[16,14],"emmerich|tyranox":[21,9],"emmerich|dante":[20,10],"emmerich|flash":[12,18],"emmerich|messi":[16,14],"emmerich|jhin":[13,17],"emmerich|logan":[0,30],"emmerich|viego":[24,6],"emmerich|strange":[4,26],"hiroshi|unmei":[8,22],"hiroshi|tyranox":[17,13],"hiroshi|dante":[14,16],"hiroshi|flash":[7,23],"hiroshi|messi":[15,15],"hiroshi|jhin":[15,15],"hiroshi|logan":[0,30],"hiroshi|viego":[18,12],"hiroshi|strange":[15,15],"unmei|tyranox":[28,2],"unmei|dante":[19,11],"unmei|flash":[5,25],"unmei|messi":[16,14],"unmei|jhin":[6,24],"unmei|logan":[0,30],"unmei|viego":[21,9],"unmei|strange":[13,17],"tyranox|dante":[17,13],"tyranox|flash":[6,24],"tyranox|messi":[11,19],"tyranox|jhin":[5,25],"tyranox|logan":[2,28],"tyranox|viego":[11,19],"tyranox|strange":[4,26],"dante|flash":[3,27],"dante|messi":[20,10],"dante|jhin":[14,16],"dante|logan":[0,30],"dante|viego":[14,16],"dante|strange":[5,25],"flash|messi":[21,9],"flash|jhin":[24,6],"flash|logan":[27,3],"flash|viego":[28,2],"flash|strange":[22,8],"messi|jhin":[25,5],"messi|logan":[0,30],"messi|viego":[23,7],"messi|strange":[16,14],"jhin|logan":[0,30],"jhin|viego":[21,9],"jhin|strange":[5,25],"logan|viego":[30,0],"logan|strange":[30,0],"viego|strange":[2,28]};
+const TT={
+  en:{ menu:'🏆 Tournament', title:'🏆 Tournament', setupSub:'Pick the fighters, then call every match before it starts.',
+    size:'Bracket size', random:'🎲 Random', start:'Start tournament', chosen:(n,s)=>`${n}/${s} fighters chosen`,
+    seeds:'Seeds', bracket:'Bracket', points:'POINTS', streak:'STREAK', accuracy:'ACCURACY',
+    match:(n)=>`MATCH ${n}`, now:'NOW', upNext:'UP NEXT', tapPick:'Tap a fighter to pick your winner',
+    watch:'▶ Watch match', instant:'⏭ Instant result', noPickWarn:'No pick = no points for this match.',
+    yourPick:'YOUR PICK', change:'Change', fav:'FAVORITE', dog:'UNDERDOG', even:'EVEN', hot:'HOT', cold:'COLD', loyal:'LOYALTY',
+    totalPayout:'IF RIGHT', multiplier:'MULTIPLIER', matchRead:'MATCH READ', record:'FIGHTER RECORD', history:'MATCH HISTORY',
+    noHistory:'No tournament matches yet.', wr:(p)=>`${p}% WR`, yourRec:(w,l)=>`${w}-${l} in your tournaments`,
+    cancel:'Cancel', lock:'Lock in pick', vs:'vs', win:'WIN', loss:'LOSS',
+    bonusTitle:'BONUSES', bonusRound:(m)=>`ROUND ×${m}`, bonusStreak:(m)=>`STREAK ×${m}`, bonusHot:'HOT +15%', bonusCold:'COLD +25%', bonusLoyal:'LOYALTY +10%',
+    rounds:{16:'ROUND OF 16', 8:'QUARTERFINALS', 4:'SEMIFINALS', 2:'FINAL'}, roundShort:{16:'R16', 8:'QF', 4:'SF', 2:'Final'},
+    correct:(p)=>`✔ Correct pick! +${p} pts`, wrong:'✘ Wrong pick, streak reset', nopick:'No pick this time',
+    onHp:' (decided on HP)', cont:'Continue ▶', champion:'CHAMPION', champSub:'wins the tournament!',
+    yourPts:'Your points', picks:'Correct picks', bestStreak:'Best streak', career:'All-time points', bestT:'Best tournament',
+    again:'New tournament', toMenu:'Menu', back:'← Menu', newT:'New tournament', newTConfirm:'Tap again to abandon this one',
+    seedsTitle:'Seeds', strength:'win rate', close:'Close', speed:'Speed', points2:'pts', tbd:'TBD',
+    how:'How points work: 100 base × odds multiplier × round × bonuses. Underdogs pay more. Every correct pick in a row adds +10% (up to ×2).' },
+  tr:{ menu:'🏆 Turnuva', title:'🏆 Turnuva', setupSub:'Savaşçıları seç, sonra her maçtan önce kazananı tahmin et.',
+    size:'Turnuva boyutu', random:'🎲 Rastgele', start:'Turnuvayı başlat', chosen:(n,s)=>`${n}/${s} savaşçı seçildi`,
+    seeds:'Sıralama', bracket:'Fikstür', points:'PUAN', streak:'SERİ', accuracy:'İSABET',
+    match:(n)=>`MAÇ ${n}`, now:'ŞİMDİ', upNext:'SIRADAKİLER', tapPick:'Kazananı tahmin etmek için bir savaşçıya dokun',
+    watch:'▶ Maçı izle', instant:'⏭ Anında sonuç', noPickWarn:'Tahmin yapmazsan bu maçtan puan alamazsın.',
+    yourPick:'TAHMİNİN', change:'Değiştir', fav:'FAVORİ', dog:'SÜRPRİZ', even:'DENGELİ', hot:'FORMDA', cold:'FORMSUZ', loyal:'SADAKAT',
+    totalPayout:'BİLİRSEN', multiplier:'ÇARPAN', matchRead:'MAÇ YORUMU', record:'SAVAŞÇI KARNESİ', history:'MAÇ GEÇMİŞİ',
+    noHistory:'Henüz turnuva maçı yok.', wr:(p)=>`%${p} galibiyet`, yourRec:(w,l)=>`turnuvalarında ${w}G-${l}M`,
+    cancel:'Vazgeç', lock:'Tahmini kilitle', vs:'vs', win:'G', loss:'M',
+    bonusTitle:'BONUSLAR', bonusRound:(m)=>`TUR ×${m}`, bonusStreak:(m)=>`SERİ ×${m}`, bonusHot:'FORMDA +%15', bonusCold:'FORMSUZ +%25', bonusLoyal:'SADAKAT +%10',
+    rounds:{16:'SON 16', 8:'ÇEYREK FİNAL', 4:'YARI FİNAL', 2:'FİNAL'}, roundShort:{16:'Son 16', 8:'Çeyrek', 4:'Yarı', 2:'Final'},
+    correct:(p)=>`✔ Doğru tahmin! +${p} puan`, wrong:'✘ Yanlış tahmin, seri sıfırlandı', nopick:'Bu maçta tahmin yoktu',
+    onHp:' (cana göre)', cont:'Devam ▶', champion:'ŞAMPİYON', champSub:'turnuvayı kazandı!',
+    yourPts:'Puanın', picks:'Doğru tahmin', bestStreak:'En uzun seri', career:'Toplam puan', bestT:'En iyi turnuva',
+    again:'Yeni turnuva', toMenu:'Menü', back:'← Menü', newT:'Yeni turnuva', newTConfirm:'Bunu bırakmak için tekrar dokun',
+    seedsTitle:'Sıralama', strength:'galibiyet', close:'Kapat', speed:'Hız', points2:'puan', tbd:'?',
+    how:'Puan nasıl hesaplanır: 100 taban × oran çarpanı × tur × bonuslar. Sürpriz tahminler daha çok kazandırır. Üst üste her doğru tahmin +%10 ekler (en fazla ×2).' }
+};
+function TX(k){ const d=TT[LANG]||TT.en; return d[k]!==undefined?d[k]:TT.en[k]; }
+const T_KEY='bw_tourney_v1', TS_KEY='bw_tstats_v1';
+const TOURNEY={
+  view:'hub', sel:null, size:8, speed:1, sheet:null, newArm:false, state:null, stats:null, pending:null,
+  load(){
+    try{ this.state=JSON.parse(localStorage.getItem(T_KEY)||'null'); }catch(e){ this.state=null; }
+    try{ this.stats=JSON.parse(localStorage.getItem(TS_KEY)||'null'); }catch(e){ this.stats=null; }
+    if(!this.stats||typeof this.stats!=='object') this.stats={points:0,tourneys:0,best:0,picks:0,correct:0,champs:{},loyal:{},hist:{},obs:{}};
+    const st=this.state;
+    if(st && (!Array.isArray(st.entrants) || st.entrants.some(id=>this.idx(id)<0))) this.state=null;   // a fighter (e.g. a deleted bot) is gone
+  },
+  save(){ try{ localStorage.setItem(T_KEY,JSON.stringify(this.state)); localStorage.setItem(TS_KEY,JSON.stringify(this.stats)); }catch(e){} },
+  idx(id){ return FIGHTERS.findIndex(f=>f.id===id); },
+  def(id){ return FIGHTERS[this.idx(id)]||{name:'?',color:'#999',id}; },
+  // chance that a beats b: simulated prior + what this player has seen (weighted ×3)
+  prob(a,b){
+    let w=0,l=0;
+    const k1=a+'|'+b, k2=b+'|'+a;
+    if(H2H_PRIOR[k1]){ w+=H2H_PRIOR[k1][0]; l+=H2H_PRIOR[k1][1]; } else if(H2H_PRIOR[k2]){ w+=H2H_PRIOR[k2][1]; l+=H2H_PRIOR[k2][0]; }
+    const o=this.stats.obs;
+    if(o[k1]){ w+=o[k1][0]*3; l+=o[k1][1]*3; } if(o[k2]){ w+=o[k2][1]*3; l+=o[k2][0]*3; }
+    return Math.max(0.05,Math.min(0.95,(w+1)/(w+l+2)));
+  },
+  strength(id){   // overall win rate vs everyone (for seeding and the record bar)
+    let w=0,g=0;
+    for(const k in H2H_PRIOR){ const [a,b]=k.split('|'), r=H2H_PRIOR[k]; if(a===id){ w+=r[0]; g+=r[0]+r[1]; } else if(b===id){ w+=r[1]; g+=r[0]+r[1]; } }
+    const h=this.stats.hist[id]||[]; for(const e of h){ w+=e.w*3; g+=3; }
+    return g? w/g : 0.5;
+  },
+  rec(id){ const h=this.stats.hist[id]||[]; let w=0,l=0; for(const e of h){ if(e.w) w++; else l++; } return [w,l]; },
+  form(id){ const h=(this.stats.hist[id]||[]).slice(-2); if(h.length<2) return 0; if(h.every(e=>e.w)) return 1; if(h.every(e=>!e.w)) return -1; return 0; },
+  roundMul(left,size){ return left===2?2:left===4?1.5:(left===8&&size===16)?1.25:1; },
+  streakMul(){ return Math.round((1+0.1*Math.min(10,this.state.streak))*100)/100; },
+  quote(a,b){   // what picking `a` against `b` pays
+    const st=this.state, p=this.prob(a,b), odds=Math.round(Math.max(1.05,Math.min(8,0.95/p))*100)/100;
+    const left=st.rounds[st.r].length*2, rm=this.roundMul(left,st.size), sm=this.streakMul();
+    const tags=[]; let bonus=0;
+    tags.push(p>=0.6?'fav':p<=0.4?'dog':'even');
+    const fm=this.form(a); if(fm>0){ tags.push('hot'); bonus+=0.15; } else if(fm<0){ tags.push('cold'); bonus+=0.25; }
+    if((this.stats.loyal[a]||0)>=3){ tags.push('loyal'); bonus+=0.10; }
+    const mult=Math.round(odds*rm*(1+bonus)*sm*100)/100;
+    return {p, odds, rm, sm, bonus, tags, mult, pay:Math.round(100*mult)};
+  },
+  // ---------- setup ----------
+  openMenu(){ ac(); this.load(); this.view=(this.state && !this.state.done)?'hub':(this.state&&this.state.done?'champ':'setup');
+    if(this.view==='setup') this.initSetup(); this.sheet=null; this.newArm=false; show('tourney'); this.render(); },
+  initSetup(){ const n=FIGHTERS.length; if(this.size>n) this.size=8; this.sel=this.randomPick(this.size); },
+  randomPick(n){ const ids=FIGHTERS.map(f=>f.id).sort(()=>Math.random()-0.5); return ids.slice(0,Math.min(n,ids.length)); },
+  start(){
+    const ids=this.sel.slice(0,this.size);
+    const seeded=ids.slice().sort((a,b)=>this.strength(b)-this.strength(a));
+    const order=this.size===16?[1,16,8,9,4,13,5,12,2,15,7,10,3,14,6,11]:[1,8,4,5,2,7,3,6];
+    const first=[]; for(let i=0;i<order.length;i+=2) first.push({a:seeded[order[i]-1], b:seeded[order[i+1]-1], w:null, pick:null, pay:0, ok:null});
+    this.state={ size:this.size, entrants:seeded, rounds:[first], r:0, m:0, points:0, streak:0, bestStreak:0, picks:0, correct:0, done:false, champion:null };
+    this.stats.tourneys=(this.stats.tourneys||0);   // counted when it finishes
+    this.view='hub'; this.flash=null; this.save(); this.render();
+  },
+  cur(){ const st=this.state; return st.rounds[st.r][st.m]; },
+  // ---------- playing a match ----------
+  play(instant){
+    const mt=this.cur(), ia=this.idx(mt.a), ib=this.idx(mt.b);
+    if(ia<0||ib<0) return;
+    mode='duel';
+    if(instant){
+      const saved={}; for(const k of Object.keys(SFX)){ saved[k]=SFX[k]; SFX[k]=()=>{}; }
+      const sp=window.speechSynthesis; const spk=sp&&sp.speak; if(sp) sp.speak=()=>{};
+      let res=null;
+      try{
+        startGame([ia,ib]); stopGame(); game.tourney=true; game.tInstant=true;
+        let s=0; while(!game.over && s<60*150){ let dt=1/60; if(game.slowmo>0){ game.slowmo-=dt; dt*=0.3; } update(dt); s++; }
+        res=this.winnerOf();
+      } finally { for(const k in saved) SFX[k]=saved[k]; if(sp){ sp.speak=spk; try{ sp.cancel(); }catch(e){} } }
+      const out=this.resolve(res.id, res.hp);
+      this.flash=out; show('tourney'); this.render(); SFX.win && SFX.win();
+      return;
+    }
+    startGame([ia,ib]); game.tourney=true;
+    $('speedBtn').classList.remove('hidden'); $('speedBtn').textContent='⏩ '+this.speed+'×';
+    if(mt.pick){   // mark the picked side in the name bar
+      const spans=$('nameBar').querySelectorAll('.fighter-name'); const k=mt.pick===mt.a?0:1;
+      if(spans[k]) spans[k].insertAdjacentHTML('beforeend',' <span class="t-pickTag">★</span>');
+    }
+  },
+  winnerOf(){
+    const mt=this.cur(); const fs=game.fighters.filter(f=>!f.minion && (f.def.id===mt.a||f.def.id===mt.b));
+    const alive=fs.filter(f=>!f.dead);
+    if(alive.length===1) return {id:alive[0].def.id, hp:false};
+    // draw or timeout: the healthier fighter goes through
+    const pool=alive.length?alive:fs; pool.sort((x,y)=>(y.hp/y.maxHp)-(x.hp/x.maxHp));
+    if(pool.length>1 && Math.abs(pool[0].hp/pool[0].maxHp - pool[1].hp/pool[1].maxHp)<1e-6) return {id:pool[Math.random()<0.5?0:1].def.id, hp:true};
+    return {id:pool[0].def.id, hp:true};
+  },
+  onEnd(){   // called from endGame for watched tournament matches
+    const r=this.winnerOf(), out=this.resolve(r.id, r.hp), d=this.def(r.id);
+    $('winnerText').textContent=d.name+T('wins')+(r.hp?TX('onHp'):'');
+    $('winnerText').style.color=d.color;
+    const m=$('mvpText'); m.textContent=out.text; m.style.color=out.ok===true?'#1a9c4a':out.ok===false?'#d63031':'#6b6375';
+    $('btnRematch').classList.add('hidden'); $('btnMenu').classList.add('hidden');
+    $('btnTContinue').textContent=TX('cont'); $('btnTContinue').classList.remove('hidden');
+    $('winnerOverlay').classList.remove('hidden'); SFX.win();
+  },
+  resolve(wid, onHp){
+    const st=this.state, mt=this.cur(), lid=wid===mt.a?mt.b:mt.a, S=this.stats;
+    const left=st.rounds[st.r].length*2;
+    mt.w=wid;
+    let text, ok=null;
+    if(mt.pick){
+      st.picks++; S.picks=(S.picks||0)+1;
+      const q=mt.q||this.quote(mt.pick, mt.pick===mt.a?mt.b:mt.a);
+      if(mt.pick===wid){ ok=true; mt.pay=q.pay; st.points+=mt.pay; st.correct++; S.correct=(S.correct||0)+1; S.points=(S.points||0)+mt.pay;
+        st.streak++; st.bestStreak=Math.max(st.bestStreak,st.streak); text=TX('correct')(mt.pay.toLocaleString()); }
+      else { ok=false; mt.pay=0; st.streak=0; text=TX('wrong'); }
+      S.loyal[mt.pick]=(S.loyal[mt.pick]||0)+1;
+    } else text=TX('nopick');
+    mt.ok=ok;
+    // records
+    const push=(id,opp,w)=>{ const h=S.hist[id]||(S.hist[id]=[]); h.push({o:opp,w:w?1:0,l:left}); if(h.length>30) h.splice(0,h.length-30); };
+    push(wid,lid,true); push(lid,wid,false);
+    const k=wid+'|'+lid, k2=lid+'|'+wid;
+    if(S.obs[k2]) S.obs[k2][1]++; else { (S.obs[k]||(S.obs[k]=[0,0]))[0]++; }
+    // advance
+    st.m++;
+    if(st.m>=st.rounds[st.r].length){
+      const winners=st.rounds[st.r].map(x=>x.w);
+      if(winners.length===1){ st.done=true; st.champion=winners[0]; S.tourneys=(S.tourneys||0)+1; S.best=Math.max(S.best||0,st.points); S.champs[winners[0]]=(S.champs[winners[0]]||0)+1; this.view='champ'; }
+      else { const nx=[]; for(let i=0;i<winners.length;i+=2) nx.push({a:winners[i],b:winners[i+1],w:null,pick:null,pay:0,ok:null}); st.rounds.push(nx); st.r++; st.m=0; }
+    }
+    this.save();
+    return {text, ok};
+  },
+  continueAfter(){
+    stopGame();
+    $('btnTContinue').classList.add('hidden'); $('btnRematch').classList.remove('hidden'); $('btnMenu').classList.remove('hidden');
+    show('tourney'); this.render();
+  },
+  // ---------- UI ----------
+  ball(id,label,size){ const d=this.def(id); return `<span class="t-ball" style="background:${d.color};width:${size}px;height:${size}px;font-size:${Math.round(size*0.36)}px">${label??''}</span>`; },
+  seedOf(id){ return this.state.entrants.indexOf(id)+1; },
+  tag(t){ return `<span class="t-tag t-${t}">${TX(t)}</span>`; },
+  statsBar(){ const st=this.state, acc=st.picks?Math.round(st.correct/st.picks*100):0;
+    return `<div class="t-stats"><div><small>${TX('points')}</small><b>${st.points.toLocaleString()}</b></div>
+      <div><small>🔥 ${TX('streak')}</small><b class="y">×${this.streakMul().toFixed(2)}</b></div>
+      <div><small>🎯 ${TX('accuracy')}</small><b>${acc}%</b></div></div>`; },
+  render(){
+    const el=$('tourney'); if(!el) return;
+    if(this.view==='setup') el.innerHTML=this.vSetup();
+    else if(!this.state){ this.view='setup'; this.initSetup(); el.innerHTML=this.vSetup(); }
+    else if(this.view==='bracket') el.innerHTML=this.vBracket();
+    else if(this.view==='seeds') el.innerHTML=this.vSeeds();
+    else if(this.view==='champ' || this.state.done) el.innerHTML=this.vChamp();
+    else el.innerHTML=this.vHub();
+  },
+  vSetup(){
+    const n=FIGHTERS.length, chips=FIGHTERS.map(f=>{ const on=this.sel.includes(f.id);
+      return `<button class="t-chip${on?' on':''}" data-t="toggle" data-id="${escHtml(f.id)}">${this.ball(f.id,'',22)}<span>${escHtml(f.name)}</span></button>`; }).join('');
+    const ok=this.sel.length===this.size;
+    return `<div class="t-wrap"><h2 class="t-h">${TX('title')}</h2><p class="t-sub">${TX('setupSub')}</p>
+      <div class="t-label">${TX('size')}</div>
+      <div class="t-seg"><button data-t="size" data-v="8" class="${this.size===8?'on':''}">8</button><button data-t="size" data-v="16" class="${this.size===16?'on':''}" ${n<16?'disabled':''}>16</button></div>
+      <div class="t-row2"><span class="t-label">${TX('chosen')(this.sel.length,this.size)}</span><button class="t-mini" data-t="random">${TX('random')}</button></div>
+      <div class="t-chips">${chips}</div>
+      <p class="t-how">${TX('how')}</p>
+      <button class="btn orange" data-t="start" ${ok?'':'disabled'}>${TX('start')}</button>
+      <button class="btn gray" data-t="menu">${TX('back')}</button></div>`;
+  },
+  side(mt,id,opp,picked){
+    const q=this.quote(id,opp), d=this.def(id), [w,l]=this.rec(id);
+    return `<button class="t-side${picked?' picked':''}" data-t="sheet" data-id="${escHtml(id)}">
+      ${this.ball(id,this.seedOf(id),58)}<b class="t-name" style="color:${d.color}">${escHtml(d.name)}</b>
+      <small class="t-wl">${w}W · ${l}L</small><span class="t-pay">+${q.pay.toLocaleString()} ${TX('points2')}</span>
+      <span class="t-tags">${q.tags.map(t=>this.tag(t)).join('')}</span>${picked?`<span class="t-pickTag2">★ ${TX('yourPick')}</span>`:''}</button>`;
+  },
+  vHub(){
+    const st=this.state, mt=this.cur(), left=st.rounds[st.r].length*2;
+    if(mt.pick) mt.q=this.quote(mt.pick, mt.pick===mt.a?mt.b:mt.a);
+    const up=st.rounds[st.r].slice(st.m+1).map((x,i)=>`<div class="t-up"><small>${TX('match')(st.m+i+2)}</small>${this.ball(x.a,this.seedOf(x.a),26)}<span style="color:${this.def(x.a).color}">${escHtml(this.def(x.a).name)}</span><i>vs</i><span style="color:${this.def(x.b).color}">${escHtml(this.def(x.b).name)}</span>${this.ball(x.b,this.seedOf(x.b),26)}</div>`).join('');
+    const fl=this.flash?`<div class="t-flash ${this.flash.ok===true?'ok':this.flash.ok===false?'bad':''}">${this.flash.text}</div>`:''; this.flash=null;
+    return `<div class="t-wrap">
+      <div class="t-top"><button class="t-mini" data-t="menu">✕</button><span class="t-round">${TX('rounds')[left]}</span><span style="width:34px"></span></div>
+      <div class="t-row2 c"><button class="t-mini" data-t="seeds">☰ ${TX('seeds')}</button><button class="t-mini" data-t="bracket">⑂ ${TX('bracket')}</button></div>
+      ${fl}${this.statsBar()}
+      <div class="t-row2"><span class="t-label">${TX('match')(st.m+1)}</span><span class="t-now">${TX('now')}</span></div>
+      <div class="t-card">${this.side(mt,mt.a,mt.b,mt.pick===mt.a)}<span class="t-vs">VS</span>${this.side(mt,mt.b,mt.a,mt.pick===mt.b)}</div>
+      <p class="t-hint">${mt.pick?'':TX('tapPick')}</p>
+      <button class="btn pink" data-t="watch">${TX('watch')}</button>
+      <button class="btn gray t-sm" data-t="instant">${TX('instant')}</button>
+      ${mt.pick?'':`<p class="t-hint s">${TX('noPickWarn')}</p>`}
+      ${up?`<div class="t-label">${TX('upNext')}</div>${up}`:''}
+      <button class="t-link" data-t="newT">${this.newArm?TX('newTConfirm'):TX('newT')}</button>
+      ${this.sheet?this.vSheet():''}</div>`;
+  },
+  vSheet(){
+    const st=this.state, mt=this.cur(), id=this.sheet, opp=id===mt.a?mt.b:mt.a, d=this.def(id), od=this.def(opp), q=this.quote(id,opp);
+    const bar=(x)=>{ const s=Math.round(this.strength(x)*100), [w,l]=this.rec(x), dx=this.def(x);
+      return `<div class="t-rec">${this.ball(x,this.seedOf(x),30)}<div class="t-bar"><i style="width:${s}%;background:${dx.color}"></i></div><small>${TX('wr')(s)}<br>${TX('yourRec')(w,l)}</small></div>`; };
+    const h=(this.stats.hist[id]||[]).slice(-4).reverse();
+    const hist=h.length? h.map(e=>`<div class="t-hrow">${this.ball(e.o,'',26)}<span><b>${TX('vs')} ${escHtml(this.def(e.o).name)}</b><small>${TX('roundShort')[e.l]||''}</small></span><em class="${e.w?'w':'l'}">${e.w?TX('win'):TX('loss')}</em></div>`).join('') : `<p class="t-hint s">${TX('noHistory')}</p>`;
+    const bon=[`<span class="t-tag t-even">${TX('bonusRound')(q.rm)}</span>`, `<span class="t-tag t-fav">${TX('bonusStreak')(q.sm.toFixed(2))}</span>`];
+    if(q.tags.includes('hot')) bon.push(this.tag('hot').replace(TX('hot'),TX('bonusHot')));
+    if(q.tags.includes('cold')) bon.push(this.tag('cold').replace(TX('cold'),TX('bonusCold')));
+    if(q.tags.includes('loyal')) bon.push(this.tag('loyal').replace(TX('loyal'),TX('bonusLoyal')));
+    return `<div class="t-sheetBg" data-t="closeSheet"></div><div class="t-sheet" role="dialog" aria-label="${escHtml(d.name)}">
+      <div class="t-sheetBall">${this.ball(id,this.seedOf(id),74)}</div>
+      <h3 style="color:${d.color}">${escHtml(d.name)}</h3><div class="t-vsline">${TX('vs')} <span style="background:${od.color}">${escHtml(od.name)}</span></div>
+      <div class="t-pay2"><div><small>${TX('totalPayout')}</small><b class="g">+${q.pay.toLocaleString()} ${TX('points2')}</b></div><div><small>${TX('multiplier')}</small><b class="y">${q.mult.toFixed(2)}x</b></div></div>
+      <div class="t-row2"><span class="t-label">${TX('matchRead')}</span><span>${this.tag(q.tags[0])}</span></div>
+      <div class="t-row2 wrap"><span class="t-label">${TX('bonusTitle')}</span><span class="t-tags">${bon.join('')}</span></div>
+      <div class="t-box"><div class="t-label">${TX('record')}</div>${bar(id)}${bar(opp)}</div>
+      <div class="t-box"><div class="t-label">${TX('history')}</div>${hist}</div>
+      <div class="t-row2 btns"><button class="btn gray" data-t="closeSheet">${TX('cancel')}</button><button class="btn" style="background:#ffd23f" data-t="lock" data-id="${escHtml(id)}">${TX('lock')}</button></div></div>`;
+  },
+  vBracket(){
+    const st=this.state, total=Math.log2(st.size), cols=[];
+    for(let r=0;r<total;r++){
+      const left=st.size/Math.pow(2,r), ms=st.rounds[r]||Array.from({length:left/2},()=>({a:null,b:null}));
+      cols.push(`<div class="t-col"><div class="t-label">${TX('roundShort')[left]}</div><div class="t-colm">${ms.map(m=>{
+        const row=(id)=>{ if(!id) return `<div class="t-bm tbd">${TX('tbd')}</div>`; const d=this.def(id), won=m.w===id, lost=m.w&&m.w!==id;
+          return `<div class="t-bm${won?' won':''}${lost?' lost':''}">${this.ball(id,this.seedOf(id),18)}<span>${escHtml(d.name)}</span>${m.pick===id?`<em>${m.ok===true?'✔':m.ok===false?'✘':'★'}</em>`:''}</div>`; };
+        return `<div class="t-bmatch">${row(m.a)}${row(m.b)}</div>`; }).join('')}</div></div>`);
+    }
+    if(st.champion) cols.push(`<div class="t-col"><div class="t-label">🏆</div><div class="t-colm"><div class="t-bmatch"><div class="t-bm won">${this.ball(st.champion,'',18)}<span>${escHtml(this.def(st.champion).name)}</span></div></div></div></div>`);
+    return `<div class="t-wrap"><div class="t-top"><button class="t-mini" data-t="hub">←</button><span class="t-round">${TX('bracket')}</span><span style="width:34px"></span></div>
+      <div class="t-bracket">${cols.join('')}</div><button class="btn gray" data-t="hub">${TX('close')}</button></div>`;
+  },
+  vSeeds(){
+    const st=this.state;
+    const rows=st.entrants.map((id,i)=>{ const d=this.def(id), [w,l]=this.rec(id), out=st.rounds.some(r=>r.some(m=>m.w && (m.a===id||m.b===id) && m.w!==id));
+      return `<div class="t-seed${out?' out':''}"><b>${i+1}</b>${this.ball(id,'',28)}<span style="color:${d.color}">${escHtml(d.name)}</span><small>${TX('wr')(Math.round(this.strength(id)*100))} · ${w}-${l}</small></div>`; }).join('');
+    return `<div class="t-wrap"><div class="t-top"><button class="t-mini" data-t="hub">←</button><span class="t-round">${TX('seedsTitle')}</span><span style="width:34px"></span></div>
+      <div class="t-seeds">${rows}</div><button class="btn gray" data-t="hub">${TX('close')}</button></div>`;
+  },
+  vChamp(){
+    this.flash=null;
+    const st=this.state, S=this.stats, d=this.def(st.champion), acc=st.picks?Math.round(st.correct/st.picks*100):0;
+    return `<div class="t-wrap c"><div class="t-trophy">🏆</div><div class="t-label">${TX('champion')}</div>
+      ${this.ball(st.champion,'',96)}<h2 class="t-h" style="color:${d.color}">${escHtml(d.name)}</h2><p class="t-sub">${TX('champSub')}</p>
+      <div class="t-stats"><div><small>${TX('yourPts')}</small><b>${st.points.toLocaleString()}</b></div><div><small>${TX('picks')}</small><b>${st.correct}/${st.picks} · ${acc}%</b></div><div><small>${TX('bestStreak')}</small><b class="y">${st.bestStreak}</b></div></div>
+      <div class="t-stats lite"><div><small>${TX('career')}</small><b>${(S.points||0).toLocaleString()}</b></div><div><small>${TX('bestT')}</small><b>${(S.best||0).toLocaleString()}</b></div></div>
+      <button class="t-mini" data-t="bracket">⑂ ${TX('bracket')}</button>
+      <button class="btn orange" data-t="again">${TX('again')}</button><button class="btn gray" data-t="menu">${TX('toMenu')}</button></div>`;
+  },
+  click(t,btn){
+    const st=this.state;
+    if(t!=='newT') this.newArm=false;
+    switch(t){
+      case 'menu': show('menu'); return;
+      case 'size': this.size=+btn.dataset.v; this.sel=this.sel.slice(0,this.size); if(this.sel.length<this.size){ const rest=this.randomPick(FIGHTERS.length).filter(id=>!this.sel.includes(id)); this.sel=this.sel.concat(rest).slice(0,this.size); } break;
+      case 'random': this.sel=this.randomPick(this.size); break;
+      case 'toggle': { const id=btn.dataset.id, i=this.sel.indexOf(id); if(i>=0) this.sel.splice(i,1); else if(this.sel.length<this.size) this.sel.push(id); break; }
+      case 'start': if(this.sel.length===this.size) this.start(); return;
+      case 'seeds': this.view='seeds'; break;
+      case 'bracket': this.view='bracket'; break;
+      case 'hub': this.view=st&&st.done?'champ':'hub'; break;
+      case 'sheet': this.sheet=btn.dataset.id; break;
+      case 'closeSheet': this.sheet=null; break;
+      case 'lock': { const mt=this.cur(); mt.pick=btn.dataset.id; this.sheet=null; this.save(); SFX.blip&&SFX.blip(); break; }
+      case 'watch': this.play(false); return;
+      case 'instant': this.play(true); return;
+      case 'newT': if(this.newArm){ this.newArm=false; this.state=null; this.save(); this.view='setup'; this.initSetup(); } else this.newArm=true; break;
+      case 'again': this.state=null; this.save(); this.view='setup'; this.initSetup(); break;
+    }
+    this.render();
+  }
+};
+TOURNEY.load();
+$('tourney').addEventListener('click',e=>{ const b=e.target.closest('[data-t]'); if(!b || b.disabled) return; TOURNEY.click(b.dataset.t,b); });
+$('btnTourney').addEventListener('click',()=>TOURNEY.openMenu());
+$('btnTContinue').addEventListener('click',()=>TOURNEY.continueAfter());
+$('speedBtn').addEventListener('click',()=>{ TOURNEY.speed=TOURNEY.speed===1?2:TOURNEY.speed===2?4:1; $('speedBtn').textContent='⏩ '+TOURNEY.speed+'×'; });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape' && TOURNEY.sheet && !screens.tourney.classList.contains('hidden')){ TOURNEY.sheet=null; TOURNEY.render(); } });
+
+window.TOURNEY_READY=true; $('btnTourney').textContent=TX('menu');
 try{ if(window.speechSynthesis){ window.speechSynthesis.getVoices(); window.speechSynthesis.onvoiceschanged=()=>window.speechSynthesis.getVoices(); } }catch(e){}
 applyLang();
 show('menu');
