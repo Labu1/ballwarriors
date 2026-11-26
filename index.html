@@ -197,9 +197,44 @@
   #menuDeco .ball:nth-child(6){ animation-delay:1s }
   @keyframes bob { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-12px)} }
   @media (prefers-reduced-motion: reduce){ #menuDeco .ball{animation:none} }
+
+  /* ---- ads + consent ---- */
+  .ad-rail { position:fixed; top:50%; transform:translateY(-50%); width:160px; height:600px; display:none; z-index:5; }
+  .ad-rail.l { left:calc(50% - 260px - 24px - 160px); }
+  .ad-rail.r { right:calc(50% - 260px - 24px - 160px); }
+  #adMobile { position:fixed; left:0; right:0; bottom:0; height:62px; display:none; align-items:center; justify-content:center; z-index:5;
+    padding-bottom:env(safe-area-inset-bottom,0px); background:rgba(216,210,222,.92); border-top:2px solid #1b1b1b; }
+  #adMobile .ad-box { width:320px; height:50px; }
+  body.ads-on .ad-rail.on { display:block; }
+  body.ads-on.mb-on #adMobile { display:flex; }
+  body.ads-on.mb-on #app { height:calc(100% - 62px); margin-bottom:62px; }
+  .ad-box { width:100%; height:100%; overflow:hidden; }
+  .ad-ph { width:100%; height:100%; border:2px dashed #7d7486; border-radius:8px; display:flex; align-items:center; justify-content:center;
+    color:#6b6375; font:700 12px/1.3 -apple-system,"Segoe UI",system-ui,sans-serif; text-align:center; background:rgba(255,255,255,.35); }
+  #consent { position:fixed; left:50%; bottom:16px; transform:translateX(-50%); width:min(500px, calc(100% - 24px)); z-index:50;
+    background:#fff; border:3px solid #1b1b1b; border-radius:14px; box-shadow:0 5px 0 #1b1b1b; padding:14px 16px; display:none;
+    font:500 13px/1.45 -apple-system,"Segoe UI",system-ui,sans-serif; color:#2a2630; user-select:text; }
+  #consent.show { display:block; }
+  #consent b { font-weight:900; font-size:15px; display:block; margin-bottom:4px; color:#1b1b1b; }
+  #consent a { color:#c2185b; font-weight:700; }
+  #consent .row { display:flex; gap:8px; margin-top:10px; flex-wrap:wrap; }
+  #consent button { flex:1; min-width:120px; border:3px solid #1b1b1b; border-radius:10px; padding:9px 10px; font:900 14px -apple-system,"Segoe UI",system-ui,sans-serif; cursor:pointer; }
+  #consentYes { background:#b8e986; } #consentNo { background:#e7e3ea; }
+  #menuScreen { overflow-y:auto; justify-content:safe center; }
+  #menuFoot { margin-top:6px; flex-shrink:0; text-align:center; font:700 12px -apple-system,"Segoe UI",system-ui,sans-serif; color:#5b5463; }
+  #menuFoot a, #menuFoot button { color:#5b5463; text-decoration:underline; background:none; border:0; font:inherit; cursor:pointer; padding:4px 6px; }
 </style>
 </head>
 <body>
+<!-- ad slots (empty until an AdSense publisher ID is set in ADS below) -->
+<div class="ad-rail l" id="adLeft"><div class="ad-box"></div></div>
+<div class="ad-rail r" id="adRight"><div class="ad-box"></div></div>
+<div id="adMobile"><div class="ad-box"></div></div>
+<div id="consent" role="dialog" aria-live="polite" aria-labelledby="consentTitle">
+  <b id="consentTitle"></b><span id="consentText"></span>
+  <div class="row"><button id="consentNo" type="button"></button><button id="consentYes" type="button"></button></div>
+</div>
+
 <div id="app">
 
   <!-- MENU -->
@@ -214,6 +249,7 @@
     <button class="btn" id="btnBoss" style="background:#ff8a65">👹 Boss Battle</button>
     <button class="btn" id="btnBotLab" style="background:#b8e986">🤖 Bot Lab</button>
     <button class="btn gray" id="btnInfoMenu">📖 Fighters</button>
+    <div id="menuFoot"><a id="lnkPrivacy" href="privacy.html" target="_blank" rel="noopener">Privacy</a><button id="btnCookies" type="button" hidden>Cookie settings</button></div>
   </div>
 
   <!-- FIGHTER INFO -->
@@ -1010,7 +1046,7 @@ const FIGHTER_INFO={
 /* ============ DOM ============ */
 const $ = id => document.getElementById(id);
 const screens = { menu:$('menuScreen'), select:$('selectScreen'), game:$('gameScreen'), info:$('infoScreen'), botlab:$('botlabScreen') };
-function show(name){ for(const k in screens) screens[k].classList.toggle('hidden', k!==name); }
+function show(name){ for(const k in screens) screens[k].classList.toggle('hidden', k!==name); if(window.BWAds) BWAds.onScreen(name); }
 
 const cv = $('cv'), ctx = cv.getContext('2d');
 let W=400, H=400, DPR=1;
@@ -1071,6 +1107,7 @@ function applyLang(){
   $('btn2v2').textContent=T('team');
   $('btnBoss').textContent=T('bossBtn');
   $('btnBotLab').textContent=BT('menuBtn');
+  if(window.BWAds) BWAds.lang();
   if(typeof BotLab!=='undefined' && !screens.botlab.classList.contains('hidden')) renderBotLab();
   $('bpRandom').textContent=T('bossRandom');
   $('bpTitle').textContent=T('chooseBoss');
@@ -1574,8 +1611,8 @@ $('btnBoss').addEventListener('click',()=>{ ac(); mode='boss'; duelPicks=[]; [..
 $('btnBackSel').addEventListener('click',()=>show('menu'));
 $('btnFight').addEventListener('click',()=>startGame(duelPicks.slice()));
 $('backBtn').addEventListener('click',()=>{ stopGame(); show('menu'); });
-$('btnMenu').addEventListener('click',()=>{ stopGame(); show('menu'); });
-$('btnRematch').addEventListener('click',()=>startGame(game.roster.slice()));
+$('btnMenu').addEventListener('click',()=>{ stopGame(); Ads.between('to_menu',()=>show('menu')); });
+$('btnRematch').addEventListener('click',()=>{ const r=game.roster.slice(); Ads.between('rematch',()=>startGame(r)); });
 
 /* ============ ENTITIES ============ */
 function rand(a,b){ return a+Math.random()*(b-a); }
@@ -6998,6 +7035,93 @@ $('botlab').addEventListener('keydown',e=>{
 $('btnBotLab').addEventListener('click',()=>{ ac(); BotLab.view='list'; renderBotLab(); show('botlab'); });
 syncBotsToFighters();
 
+
+/* ================= ADS + CONSENT =================
+   Fill in after AdSense approval:
+   client: 'ca-pub-XXXXXXXXXXXXXXXX'; slots: the ad unit IDs for each spot;
+   h5: true once H5 Games Ads (interstitial between matches) is approved.
+   Nothing loads and no banner shows while client is empty. Open the page with #adpreview to see where the ads go. */
+const ADS = { client:'', slots:{ left:'', right:'', mobile:'' }, h5:false };
+const ADS_TXT = {
+  en:{ title:'Cookies & ads', text:'Ball Warriors is free and shows ads from Google. With your OK, Google may use cookies to show ads that fit you. Without it you still get ads, just not personalized ones. Your bots and settings stay in your own browser either way. ',
+       more:'Privacy policy', yes:'Accept', no:'Only necessary', privacy:'Privacy', cookies:'Cookie settings', ph:'Ad space' },
+  tr:{ title:'Çerezler ve reklamlar', text:'Ball Warriors ücretsizdir ve Google reklamları gösterir. İzin verirsen Google sana uygun reklamlar için çerez kullanabilir. İzin vermezsen de reklam görürsün, sadece kişiselleştirilmemiş olur. Botların ve ayarların her durumda kendi tarayıcında kalır. ',
+       more:'Gizlilik politikası', yes:'Kabul et', no:'Sadece gerekli', privacy:'Gizlilik', cookies:'Çerez ayarları', ph:'Reklam alanı' }
+};
+const Ads = {
+  key:'bw_consent_v1', loaded:false, pushed:{}, screen:'menu',
+  preview: /(^|#)adpreview\b/.test(location.hash),
+  enabled(){ return !navigator.webdriver && (!!ADS.client || this.preview); },
+  t(k){ return (ADS_TXT[LANG]||ADS_TXT.en)[k]; },
+  choice(){ try{ return localStorage.getItem(this.key); }catch(e){ return null; } },
+  init(){
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = window.gtag || function(){ dataLayer.push(arguments); };
+    const c=this.choice();
+    gtag('consent','default',{ ad_storage:c==='granted'?'granted':'denied', ad_user_data:c==='granted'?'granted':'denied',
+      ad_personalization:c==='granted'?'granted':'denied', analytics_storage:'denied' });
+    $('consentYes').addEventListener('click',()=>this.decide('granted'));
+    $('consentNo').addEventListener('click',()=>this.decide('denied'));
+    $('btnCookies').addEventListener('click',()=>$('consent').classList.add('show'));
+    window.addEventListener('resize',()=>this.layout());
+    this.lang();
+    if(!this.enabled()) return;
+    document.body.classList.add('ads-on');
+    $('btnCookies').hidden=false;
+    if(!c) $('consent').classList.add('show');
+    if(ADS.client && !this.preview) this.load();
+    this.layout();
+  },
+  decide(v){
+    try{ localStorage.setItem(this.key,v); }catch(e){}
+    gtag('consent','update',{ ad_storage:v, ad_user_data:v, ad_personalization:v });
+    $('consent').classList.remove('show');
+  },
+  load(){
+    if(this.loaded) return; this.loaded=true;
+    const sc=document.createElement('script'); sc.async=true; sc.crossOrigin='anonymous';
+    sc.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client='+encodeURIComponent(ADS.client);
+    if(ADS.h5) sc.setAttribute('data-ad-frequency-hint','45s');
+    document.head.appendChild(sc);
+    window.adsbygoogle = window.adsbygoogle || [];
+    if(ADS.h5){ window.adBreak = window.adConfig = function(o){ adsbygoogle.push(o); }; adConfig({ preloadAdBreaks:'on', sound:'on' }); }
+  },
+  fill(id,w,h,which){
+    const box=$(id).querySelector('.ad-box');
+    if(this.preview){ box.innerHTML='<div class="ad-ph">'+this.t('ph')+'<br>'+w+'×'+h+'</div>'; return; }
+    if(this.pushed[which] || !ADS.slots[which]) return;
+    this.pushed[which]=true;
+    box.innerHTML='<ins class="adsbygoogle" style="display:inline-block;width:'+w+'px;height:'+h+'px" data-ad-client="'+ADS.client+'" data-ad-slot="'+ADS.slots[which]+'"></ins>';
+    try{ (adsbygoogle=window.adsbygoogle||[]).push({}); }catch(e){}
+  },
+  layout(){
+    if(!this.enabled()) return;
+    const wide=window.innerWidth>=940 && window.innerHeight>=640;
+    $('adLeft').classList.toggle('on',wide); $('adRight').classList.toggle('on',wide);
+    // phones: a small bottom banner, but never while a match is running
+    document.body.classList.toggle('mb-on', !wide && this.screen!=='game');
+    if(wide){ this.fill('adLeft',160,600,'left'); this.fill('adRight',160,600,'right'); }
+    else if(this.screen!=='game') this.fill('adMobile',320,50,'mobile');
+  },
+  onScreen(name){ this.screen=name; this.layout(); },
+  // full-screen ad between matches (H5 Games Ads only); always continues with next()
+  between(name,next){
+    if(!this.enabled() || this.preview || !ADS.h5 || typeof window.adBreak!=='function'){ next(); return; }
+    let done=false; const go=()=>{ if(!done){ done=true; next(); } };
+    try{ adBreak({ type:'next', name, adBreakDone:go }); }catch(e){ go(); }
+    setTimeout(go,8000);   // never leave the player stuck if the ad never answers
+  },
+  lang(){
+    $('consentTitle').textContent=this.t('title');
+    const ph='privacy.html'+(LANG==='en'?'#en':'');
+    $('consentText').innerHTML=this.t('text')+'<a href="'+ph+'" target="_blank" rel="noopener">'+this.t('more')+'</a>';
+    $('lnkPrivacy').href=ph;
+    $('consentYes').textContent=this.t('yes'); $('consentNo').textContent=this.t('no');
+    $('lnkPrivacy').textContent=this.t('privacy'); $('btnCookies').textContent=this.t('cookies');
+    if(this.preview){ for(const id of ['adLeft','adRight','adMobile']){ const ph=$(id).querySelector('.ad-ph'); if(ph) ph.firstChild.textContent=this.t('ph'); } }
+  }
+};
+window.BWAds=Ads; Ads.init();
 try{ if(window.speechSynthesis){ window.speechSynthesis.getVoices(); window.speechSynthesis.onvoiceschanged=()=>window.speechSynthesis.getVoices(); } }catch(e){}
 applyLang();
 show('menu');
