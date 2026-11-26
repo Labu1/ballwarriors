@@ -191,8 +191,9 @@
   #winnerOverlay .btn { width:200px; padding:12px 0; font-size:17px; }
 
   #backBtn { align-self:center; width:auto; margin:10px 0 0; padding:7px 20px; font-size:13px; border-radius:10px; }
-  #menuDeco { display:flex; gap:14px; margin-bottom:22px; }
-  #menuDeco .ball { width:54px; height:54px; border-radius:50%; border:4px solid #1b1b1b; box-shadow:0 4px 0 rgba(27,27,27,.35); animation:bob 1.6s ease-in-out infinite; }
+  #menuDeco { display:flex; justify-content:center; gap:14px; margin:-16px 0 22px; padding:16px 0 6px; max-width:100%; overflow:hidden; pointer-events:none; }
+  #btnLang { z-index:10; }
+  #menuDeco .ball { flex-shrink:0; width:54px; height:54px; border-radius:50%; border:4px solid #1b1b1b; box-shadow:0 4px 0 rgba(27,27,27,.35); animation:bob 1.6s ease-in-out infinite; }
   #menuDeco .ball:nth-child(2){ animation-delay:.2s } #menuDeco .ball:nth-child(3){ animation-delay:.4s }
   #menuDeco .ball:nth-child(4){ animation-delay:.6s } #menuDeco .ball:nth-child(5){ animation-delay:.8s }
   #menuDeco .ball:nth-child(6){ animation-delay:1s }
@@ -855,7 +856,7 @@ const VISOR_DEF={
 };
 
 /* ============ LANGUAGE ============ */
-let LANG='en';
+let LANG=(()=>{ try{ const v=localStorage.getItem('bw_lang'); if(v==='en'||v==='tr') return v; }catch(e){} return 'en'; })();
 const L={
   en:{
     subtitle:'Last ball standing wins', duel:'⚔️ Duel (1 vs 1)', royale:'👑 Battle Royale',
@@ -1125,7 +1126,7 @@ function applyLang(){
   updateSelectHint();
   renderInfo();
 }
-$('btnLang').addEventListener('click',()=>{ ac(); LANG = LANG==='en'?'tr':'en'; applyLang(); });
+$('btnLang').addEventListener('click',()=>{ ac(); LANG = LANG==='en'?'tr':'en'; try{ localStorage.setItem('bw_lang',LANG); }catch(e){} applyLang(); });
 $('btnInfoMenu').addEventListener('click',()=>{ ac(); infoReturn='menu'; show('info'); });
 $('btnInfoSel').addEventListener('click',()=>{ ac(); infoReturn='select'; show('info'); });
 $('btnBackInfo').addEventListener('click',()=>show(infoReturn));
