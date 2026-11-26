@@ -1214,7 +1214,7 @@ function applyLang(){
   updateSelectHint();
   renderInfo();
 }
-$('btnLang').addEventListener('click',()=>{ ac(); LANG = LANG==='en'?'tr':'en'; try{ localStorage.setItem('bw_lang',LANG); }catch(e){} applyLang(); });
+$('btnLang').addEventListener('click',()=>{ ac(); LANG = LANG==='en'?'tr':'en'; try{ localStorage.setItem('bw_lang',LANG); }catch(e){} applyLang(); if(window.bwTrack) bwTrack('language_change',{ language:LANG }); });
 $('btnInfoMenu').addEventListener('click',()=>{ ac(); infoReturn='menu'; show('info'); });
 $('btnInfoSel').addEventListener('click',()=>{ ac(); infoReturn='select'; show('info'); });
 $('btnBackInfo').addEventListener('click',()=>show(infoReturn));
@@ -1813,6 +1813,8 @@ function startGame(roster){
   };
   if(bossMode) game.map=buildBossMap(scale);
   BotBrains.start();
+  if(!window.__bwNoTrack){ const tm=window.__bwTrackMode||(bossMode?'boss':mode); game.trackMode=tm;
+    bwTrack('match_start',{ game_mode:tm, fighters:fighters.map(ft=>ft.def.name).join(' vs ').slice(0,100), boss:bossMode?boss.def.name:undefined }); }
 
   // top name bar (duel style) or generic
   const nb=$('nameBar'); nb.innerHTML='';
@@ -2313,6 +2315,7 @@ function killFighter(f){
 
 function endGame(winner){
   game.over=true;
+  if(game.trackMode) bwTrack('match_end',{ game_mode:game.trackMode, winner:winner?winner.def.name:'draw', seconds:Math.round(game.time) });
   if(game.tourney){ if(!game.tInstant) setTimeout(()=>{ if(game && game.tourney && !screens.game.classList.contains('hidden')) TOURNEY.onEnd(); },900); return; }
   setTimeout(()=>{
     $('winnerText').textContent = winner ? winner.def.name+T('wins') : T('draw');
@@ -7047,7 +7050,9 @@ function blStoreDraft(){
   const d=BotLab.draft; const bots=loadBots();
   d.name=(d.name||'BOT').trim().slice(0,14)||'BOT';
   if(BotLab.editIdx>=0) bots[BotLab.editIdx]=d; else { bots.push(d); BotLab.editIdx=bots.length-1; }
-  const ok=saveBots(bots); syncBotsToFighters(); return ok;
+  const ok=saveBots(bots); syncBotsToFighters();
+  if(ok) bwTrack('bot_saved',{ weapon:d.weapon, custom_ability:(d.ulti==='custom'||d.sup==='custom')?'yes':'no', uses_code:d.useCode?'yes':'no' });
+  return ok;
 }
 function blStartTest(cfg){
   const idx=FIGHTERS.findIndex(f=>f.bot && f.cfg.uid===cfg.uid);
@@ -7075,7 +7080,7 @@ $('botlab').addEventListener('click',e=>{
       c.uid=newUid(); c.useCode=!!c.useCode; c.name=c.name.slice(0,14);
       if(typeof c.ultiName==='string') c.ultiName=c.ultiName.slice(0,18); if(typeof c.supName==='string') c.supName=c.supName.slice(0,18);
       if(c.ulti==='custom') c.ultiCost=Math.min(ABIL_BUDGET.ulti,Math.max(0,+c.ultiCost||ABIL_BUDGET.ulti)); if(c.sup==='custom') c.supCost=Math.min(ABIL_BUDGET.sup,Math.max(0,+c.supCost||ABIL_BUDGET.sup));
-      const bots=loadBots(); bots.push(c); saveBots(bots); syncBotsToFighters(); BotLab.importOpen=false; renderBotLab();
+      const bots=loadBots(); bots.push(c); saveBots(bots); syncBotsToFighters(); BotLab.importOpen=false; renderBotLab(); bwTrack('bot_imported',{});
     } else { const m=$('bl-importMsg'); if(m){ m.textContent=BT('badImport'); m.className='bl-msg err'; } }
     return;
   }
@@ -7134,16 +7139,32 @@ syncBotsToFighters();
    h5: true once H5 Games Ads (interstitial between matches) is approved.
    Nothing loads and no banner shows while client is empty. Open the page with #adpreview to see where the ads go. */
 const ADS = { client:'', slots:{ left:'', right:'', mobile:'' }, h5:false };
+// Google Analytics 4: runs only on ballwarriors.com (or with #gatest), never for automated browsers
+const GA_ID = 'G-4L900S90HP';
+function bwTrack(name, params){ try{ if(window.BWAds && BWAds.gaLoaded) gtag('event', name, params||{}); }catch(e){} }
+window.bwTrack = bwTrack;
 const ADS_TXT = {
-  en:{ title:'Cookies & ads', text:'Ball Warriors is free and shows ads from Google. With your OK, Google may use cookies to show ads that fit you. Without it you still get ads, just not personalized ones. Your bots and settings stay in your own browser either way. ',
+  en:{ textGA:'We use Google Analytics to see how Ball Warriors is played, like how long people stay and which modes they pick. With your OK, Google may use cookies for this. Without it we only get anonymous, cookie-free counts. Your bots and settings stay in your own browser either way. ',
+       title:'Cookies & ads', text:'Ball Warriors is free and shows ads from Google. With your OK, Google may use cookies to show ads that fit you. Without it you still get ads, just not personalized ones. Your bots and settings stay in your own browser either way. ',
        more:'Privacy policy', yes:'Accept', no:'Only necessary', privacy:'Privacy', cookies:'Cookie settings', ph:'Ad space' },
-  tr:{ title:'Çerezler ve reklamlar', text:'Ball Warriors ücretsizdir ve Google reklamları gösterir. İzin verirsen Google sana uygun reklamlar için çerez kullanabilir. İzin vermezsen de reklam görürsün, sadece kişiselleştirilmemiş olur. Botların ve ayarların her durumda kendi tarayıcında kalır. ',
+  tr:{ textGA:'Ball Warriors\'ın nasıl oynandığını (ne kadar kalındığı, hangi modların seçildiği gibi) görmek için Google Analytics kullanıyoruz. İzin verirsen Google bunun için çerez kullanabilir. İzin vermezsen sadece kimliksiz, çerezsiz sayımlar alırız. Botların ve ayarların her durumda kendi tarayıcında kalır. ',
+       title:'Çerezler ve reklamlar', text:'Ball Warriors ücretsizdir ve Google reklamları gösterir. İzin verirsen Google sana uygun reklamlar için çerez kullanabilir. İzin vermezsen de reklam görürsün, sadece kişiselleştirilmemiş olur. Botların ve ayarların her durumda kendi tarayıcında kalır. ',
        more:'Gizlilik politikası', yes:'Kabul et', no:'Sadece gerekli', privacy:'Gizlilik', cookies:'Çerez ayarları', ph:'Reklam alanı' }
 };
 const Ads = {
   key:'bw_consent_v1', loaded:false, pushed:{}, screen:'menu',
   preview: /(^|#)adpreview\b/.test(location.hash),
   enabled(){ return !navigator.webdriver && (!!ADS.client || this.preview); },
+  gaOn(){ return !!GA_ID && !navigator.webdriver && (/(^|\.)ballwarriors\.com$/.test(location.hostname) || /(^|#)gatest\b/.test(location.hash)); },
+  consentOn(){ return this.enabled() || this.gaOn(); },
+  gaLoaded:false,
+  loadGA(){
+    if(this.gaLoaded) return; this.gaLoaded=true;
+    const sc=document.createElement('script'); sc.async=true; sc.src='https://www.googletagmanager.com/gtag/js?id='+GA_ID;
+    document.head.appendChild(sc);
+    gtag('js', new Date());
+    gtag('config', GA_ID, { language: LANG });
+  },
   t(k){ return (ADS_TXT[LANG]||ADS_TXT.en)[k]; },
   choice(){ try{ return localStorage.getItem(this.key); }catch(e){ return null; } },
   init(){
@@ -7151,22 +7172,23 @@ const Ads = {
     window.gtag = window.gtag || function(){ dataLayer.push(arguments); };
     const c=this.choice();
     gtag('consent','default',{ ad_storage:c==='granted'?'granted':'denied', ad_user_data:c==='granted'?'granted':'denied',
-      ad_personalization:c==='granted'?'granted':'denied', analytics_storage:'denied' });
+      ad_personalization:c==='granted'?'granted':'denied', analytics_storage:c==='granted'?'granted':'denied' });
     $('consentYes').addEventListener('click',()=>this.decide('granted'));
     $('consentNo').addEventListener('click',()=>this.decide('denied'));
     $('btnCookies').addEventListener('click',()=>$('consent').classList.add('show'));
     window.addEventListener('resize',()=>this.layout());
     this.lang();
+    if(this.consentOn()){ $('btnCookies').hidden=false; if(!c) $('consent').classList.add('show'); }
+    if(this.gaOn()) this.loadGA();
     if(!this.enabled()) return;
     document.body.classList.add('ads-on');
-    $('btnCookies').hidden=false;
-    if(!c) $('consent').classList.add('show');
     if(ADS.client && !this.preview) this.load();
     this.layout();
   },
   decide(v){
     try{ localStorage.setItem(this.key,v); }catch(e){}
-    gtag('consent','update',{ ad_storage:v, ad_user_data:v, ad_personalization:v });
+    gtag('consent','update',{ ad_storage:v, ad_user_data:v, ad_personalization:v, analytics_storage:v });
+    bwTrack('consent_choice',{ choice:v });
     $('consent').classList.remove('show');
   },
   load(){
@@ -7206,7 +7228,8 @@ const Ads = {
   lang(){
     $('consentTitle').textContent=this.t('title');
     const ph='privacy.html'+(LANG==='en'?'#en':'');
-    $('consentText').innerHTML=this.t('text')+'<a href="'+ph+'" target="_blank" rel="noopener">'+this.t('more')+'</a>';
+    $('consentTitle').textContent=ADS.client?this.t('title'):(LANG==='tr'?'Çerezler':'Cookies');
+    $('consentText').innerHTML=(ADS.client?this.t('text'):this.t('textGA'))+'<a href="'+ph+'" target="_blank" rel="noopener">'+this.t('more')+'</a>';
     $('lnkPrivacy').href=ph;
     $('consentYes').textContent=this.t('yes'); $('consentNo').textContent=this.t('no');
     $('lnkPrivacy').textContent=this.t('privacy'); $('btnCookies').textContent=this.t('cookies');
@@ -7219,6 +7242,7 @@ window.BWAds=Ads; Ads.init();
    Single-elimination brackets (8 or 16), points for correct picks.
    Odds start from simulated head-to-head records (30 duels per pairing, H2H_PRIOR)
    and shift with the results this player sees. Everything is stored in this browser. */
+function st_round(T){ try{ return TX('roundShort')[T.state.rounds[T.state.r].length*2]||''; }catch(e){ return ''; } }
 const H2H_PRIOR={"thor|aspawa":[4,26],"thor|woddy":[9,21],"thor|denji":[9,21],"thor|seishiro":[10,20],"thor|labu":[5,25],"thor|emmerich":[5,25],"thor|hiroshi":[11,19],"thor|unmei":[4,26],"thor|tyranox":[11,19],"thor|dante":[8,22],"thor|flash":[4,26],"thor|messi":[10,20],"thor|jhin":[6,24],"thor|logan":[8,22],"thor|viego":[13,17],"thor|strange":[1,29],"aspawa|woddy":[9,21],"aspawa|denji":[24,6],"aspawa|seishiro":[13,17],"aspawa|labu":[8,22],"aspawa|emmerich":[12,18],"aspawa|hiroshi":[18,12],"aspawa|unmei":[8,22],"aspawa|tyranox":[11,19],"aspawa|dante":[15,15],"aspawa|flash":[4,26],"aspawa|messi":[16,14],"aspawa|jhin":[10,20],"aspawa|logan":[19,11],"aspawa|viego":[24,6],"aspawa|strange":[8,22],"woddy|denji":[13,16],"woddy|seishiro":[22,8],"woddy|labu":[24,6],"woddy|emmerich":[19,11],"woddy|hiroshi":[24,6],"woddy|unmei":[24,6],"woddy|tyranox":[16,14],"woddy|dante":[25,5],"woddy|flash":[23,7],"woddy|messi":[23,7],"woddy|jhin":[19,11],"woddy|logan":[17,13],"woddy|viego":[27,3],"woddy|strange":[6,24],"denji|seishiro":[14,16],"denji|labu":[5,25],"denji|emmerich":[7,23],"denji|hiroshi":[14,16],"denji|unmei":[5,25],"denji|tyranox":[10,20],"denji|dante":[11,19],"denji|flash":[13,17],"denji|messi":[12,18],"denji|jhin":[10,20],"denji|logan":[14,15],"denji|viego":[13,17],"denji|strange":[3,27],"seishiro|labu":[9,21],"seishiro|emmerich":[3,27],"seishiro|hiroshi":[10,20],"seishiro|unmei":[15,15],"seishiro|tyranox":[24,6],"seishiro|dante":[16,14],"seishiro|flash":[8,22],"seishiro|messi":[20,10],"seishiro|jhin":[19,11],"seishiro|logan":[9,21],"seishiro|viego":[18,12],"seishiro|strange":[8,22],"labu|emmerich":[17,13],"labu|hiroshi":[24,6],"labu|unmei":[21,9],"labu|tyranox":[27,3],"labu|dante":[24,6],"labu|flash":[6,24],"labu|messi":[14,16],"labu|jhin":[21,9],"labu|logan":[19,11],"labu|viego":[27,3],"labu|strange":[17,13],"emmerich|hiroshi":[22,8],"emmerich|unmei":[18,12],"emmerich|tyranox":[23,7],"emmerich|dante":[19,11],"emmerich|flash":[9,21],"emmerich|messi":[9,21],"emmerich|jhin":[10,20],"emmerich|logan":[23,7],"emmerich|viego":[20,10],"emmerich|strange":[9,21],"hiroshi|unmei":[5,25],"hiroshi|tyranox":[17,13],"hiroshi|dante":[12,18],"hiroshi|flash":[8,22],"hiroshi|messi":[19,11],"hiroshi|jhin":[20,10],"hiroshi|logan":[13,17],"hiroshi|viego":[20,10],"hiroshi|strange":[12,18],"unmei|tyranox":[24,6],"unmei|dante":[17,13],"unmei|flash":[8,22],"unmei|messi":[12,18],"unmei|jhin":[14,16],"unmei|logan":[7,23],"unmei|viego":[17,13],"unmei|strange":[13,17],"tyranox|dante":[19,11],"tyranox|flash":[7,23],"tyranox|messi":[13,17],"tyranox|jhin":[3,27],"tyranox|logan":[16,14],"tyranox|viego":[16,14],"tyranox|strange":[9,21],"dante|flash":[6,24],"dante|messi":[15,15],"dante|jhin":[12,18],"dante|logan":[4,26],"dante|viego":[20,10],"dante|strange":[6,24],"flash|messi":[28,2],"flash|jhin":[26,4],"flash|logan":[30,0],"flash|viego":[30,0],"flash|strange":[22,8],"messi|jhin":[21,9],"messi|logan":[8,22],"messi|viego":[27,3],"messi|strange":[14,16],"jhin|logan":[17,13],"jhin|viego":[20,10],"jhin|strange":[8,22],"logan|viego":[20,10],"logan|strange":[14,16],"viego|strange":[2,28]};
 const TT={
   en:{ menu:'🏆 Tournament', title:'🏆 Tournament', setupSub:'Pick the fighters, then call every match before it starts.',
@@ -7312,6 +7336,7 @@ const TOURNEY={
     this.state={ size:this.size, entrants:seeded, rounds:[first], r:0, m:0, points:0, streak:0, bestStreak:0, picks:0, correct:0, done:false, champion:null };
     this.stats.tourneys=(this.stats.tourneys||0);   // counted when it finishes
     this.view='hub'; this.flash=null; this.save(); this.render();
+    bwTrack('tournament_start',{ size:this.size });
   },
   cur(){ const st=this.state; return st.rounds[st.r][st.m]; },
   // ---------- playing a match ----------
@@ -7324,7 +7349,8 @@ const TOURNEY={
       const sp=window.speechSynthesis; const spk=sp&&sp.speak; if(sp) sp.speak=()=>{};
       let res=null;
       try{
-        startGame([ia,ib]); stopGame(); game.tourney=true; game.tInstant=true;
+        window.__bwNoTrack=true; startGame([ia,ib]); window.__bwNoTrack=false; stopGame(); game.tourney=true; game.tInstant=true;
+        bwTrack('tournament_instant',{ round:st_round(this) });
         let s=0; while(!game.over && s<60*150){ let dt=1/60; if(game.slowmo>0){ game.slowmo-=dt; dt*=0.3; } update(dt); s++; }
         res=this.winnerOf();
       } finally { for(const k in saved) SFX[k]=saved[k]; if(sp){ sp.speak=spk; try{ sp.cancel(); }catch(e){} } }
@@ -7332,7 +7358,7 @@ const TOURNEY={
       this.flash=out; show('tourney'); this.render(); SFX.win && SFX.win();
       return;
     }
-    startGame([ia,ib]); game.tourney=true;
+    window.__bwTrackMode='tournament'; startGame([ia,ib]); window.__bwTrackMode=null; game.tourney=true;
     $('speedBtn').classList.remove('hidden'); $('speedBtn').textContent='⏩ '+this.speed+'×';
     if(mt.pick){   // mark the picked side in the name bar
       const spans=$('nameBar').querySelectorAll('.fighter-name'); const k=mt.pick===mt.a?0:1;
@@ -7380,7 +7406,8 @@ const TOURNEY={
     st.m++;
     if(st.m>=st.rounds[st.r].length){
       const winners=st.rounds[st.r].map(x=>x.w);
-      if(winners.length===1){ st.done=true; st.champion=winners[0]; S.tourneys=(S.tourneys||0)+1; S.best=Math.max(S.best||0,st.points); S.champs[winners[0]]=(S.champs[winners[0]]||0)+1; this.view='champ'; }
+      if(winners.length===1){ st.done=true; st.champion=winners[0];
+        bwTrack('tournament_complete',{ size:st.size, champion:this.def(winners[0]).name, points:st.points, accuracy:st.picks?Math.round(st.correct/st.picks*100):0 }); S.tourneys=(S.tourneys||0)+1; S.best=Math.max(S.best||0,st.points); S.champs[winners[0]]=(S.champs[winners[0]]||0)+1; this.view='champ'; }
       else { const nx=[]; for(let i=0;i<winners.length;i+=2) nx.push({a:winners[i],b:winners[i+1],w:null,pick:null,pay:0,ok:null}); st.rounds.push(nx); st.r++; st.m=0; }
     }
     this.save();
@@ -7511,7 +7538,7 @@ const TOURNEY={
       case 'hub': this.view=st&&st.done?'champ':'hub'; break;
       case 'sheet': this.sheet=btn.dataset.id; break;
       case 'closeSheet': this.sheet=null; break;
-      case 'lock': { const mt=this.cur(); mt.pick=btn.dataset.id; this.sheet=null; this.save(); SFX.blip&&SFX.blip(); break; }
+      case 'lock': { const mt=this.cur(); mt.pick=btn.dataset.id; bwTrack('tournament_pick',{ fighter:this.def(mt.pick).name }); this.sheet=null; this.save(); SFX.blip&&SFX.blip(); break; }
       case 'watch': this.play(false); return;
       case 'instant': this.play(true); return;
       case 'newT': if(this.newArm){ this.newArm=false; this.state=null; this.save(); this.view='setup'; this.initSetup(); } else this.newArm=true; break;
