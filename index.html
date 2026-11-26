@@ -492,10 +492,10 @@ const FIGHTERS = [
   },
   {
     id:'logan', name:'LOGAN', color:'#f2c200', light:'#fff2b0',
-    weapon:'Adamantium Claws', hp:100, dmg:5, radius:24,
+    weapon:'Adamantium Claws', hp:90, dmg:3, radius:24,
     special:'BERSERKER RAGE!',
-    superName:'WEAPON X!', superTime:26,
-    weaponType:'melee', wLen:26, spin:4.4, hitCd:0.4, dual:true, claws:true
+    superName:'WEAPON X!', superTime:30,
+    weaponType:'melee', wLen:22, spin:4.4, hitCd:0.5, dual:true, claws:true
   },
   {
     id:'viego', name:'RUINED KING', color:'#16695a', light:'#cff3ea',
@@ -1095,13 +1095,13 @@ const FIGHTER_INFO={
       tr:'Canı en düşük orandaki rakibin üstüne sıçrar ve kalbini parçalar: 8 + eksik canının %30u kadar hasar; çevredeki herkese 4 hasar ve savurma uygulayan şok dalgası.'}]
   },
   logan:{
-    stats:{en:'HP 100 · Adamantium Claws — 5 dmg per hit + bleed (1 dmg/s for 3s)', tr:'CAN 100 · Adamantyum Pençeler — vuruş başına 5 hasar + kanama (3 sn boyunca sn\'de 1)'},
+    stats:{en:'HP 90 · Adamantium Claws — 3 dmg per claw hit + bleed (1 dmg/s for 3s)', tr:'CAN 90 · Adamantyum Pençeler — pençe vuruşu başına 3 hasar + kanama (3 sn boyunca sn\'de 1)'},
     ulti:['BERSERKER RAGE + PASSIVE',{
-      en:'Passive — Healing Factor: regenerates 1 HP/s at all times, doubling to 2/s below 30% HP. Ulti: leaps onto the nearest enemy and unleashes a 1s claw whirlwind (4 hits of 2), ending with both claws driven in for 4 + bleed.',
-      tr:'Pasif — Healing Factor: her an saniyede 1 can yeniler, canı %30\'un altındayken 2\'ye katlanır. Ulti: en yakın rakibin üstüne atlar ve 1 sn süren pençe kasırgası başlatır (4 vuruş × 2 hasar), bitişte iki pençeyi birden saplayıp 4 hasar ve kanama verir.'}],
-    sup:['WEAPON X (26s)',{
-      en:'6 seconds of adamantium form: takes 50% less damage, healing factor triples to 3 HP/s, and claw damage rises 50%. An unkillable berserker.',
-      tr:'6 saniyelik adamantyum formu: aldığı hasar %50 azalır, iyileşme saniyede 3 cana çıkar ve pençe hasarı %50 artar. Öldürülemez bir berserker.'}]
+      en:'Passive — Healing Factor: regenerates 1 HP every 2.5s, 2 HP below 30% HP. Ulti: leaps onto the nearest enemy and unleashes a 1s claw whirlwind (4 hits of 2), ending with both claws driven in for 4 + bleed.',
+      tr:'Pasif — Healing Factor: her 2,5 saniyede 1 can yeniler, canı %30\'un altındayken 2 can. Ulti: en yakın rakibin üstüne atlar ve 1 sn süren pençe kasırgası başlatır (4 vuruş × 2 hasar), bitişte iki pençeyi birden saplayıp 4 hasar ve kanama verir.'}],
+    sup:['WEAPON X (30s)',{
+      en:'4 seconds of adamantium form: takes 30% less damage, heals 2 HP every second, and claw damage rises 25%.',
+      tr:'4 saniyelik adamantyum formu: aldığı hasar %30 azalır, her saniye 2 can yeniler ve pençe hasarı %25 artar.'}]
   },
   jhin:{
     stats:{en:'HP 80 · Whisper — a 4-shot magazine; shots 1-3 deal 4, the 4th is a crit dealing 6-12 by the target\'s missing HP, then a 1.8s reload (faster while reloading)', tr:'CAN 80 · Whisper — 4 mermilik şarjör; 1-3. mermi 4 hasar, 4. mermi rakibin eksik canına göre 6-12 kritik hasar, sonra 1.8 sn dolum (dolum sırasında daha hızlı)'},
@@ -2204,8 +2204,8 @@ function applyDamage(target, attacker, amount, kx, ky){
   if(target.cShieldT>0) dmg*=0.4;   // custom bot shield
   if(attacker && attacker.def.passive==='berserk' && attacker.hp<attacker.maxHp*0.4) dmg*=1.4;
   if(target.rooted>0) dmg*=0.7;   // Virtuoso braces while planted: -30% damage taken
-  if(target.weaponX>0) dmg*=0.5;
-  if(target.shieldT>0) dmg*=0.4;   // Doom's force field  // Wolverine's adamantium skeleton: -50% damage taken
+  if(target.weaponX>0) dmg*=0.7;   // Weapon X: adamantium skeleton, -30% damage taken
+  if(target.shieldT>0) dmg*=0.4;   // Doom's force field
   target.hp-=dmg;
   if(attacker){ const credit=attacker.master||attacker; credit.dmgDealt=(credit.dmgDealt||0)+dmg; }
   if(attacker && attacker.def.passive==='lifesteal' && !attacker.dead) attacker.hp=Math.min(attacker.maxHp, attacker.hp+dmg*0.2);
@@ -2953,8 +2953,8 @@ function triggerSuper(f){
       break;
     }
 
-    case 'logan': { // WEAPON X: 6s adamantium berserker form
-      f.weaponX=6;
+    case 'logan': { // WEAPON X: 4s adamantium berserker form
+      f.weaponX=4;
       game.tint={color:'#3a2a00',dur:1.6,t:0};
       addRing(f.x,f.y,'#f2c200',120*S,7*S,0.7);
       addRing(f.x,f.y,'#c0c6cf',90*S,5*S,0.6);
@@ -3317,7 +3317,7 @@ function update(dt){
     if(f.imp && !g.over){ for(const e of alive){ if(e===f||allied(f,e)) continue; e.impSlow=0.2; } }
     if(f.def.claws && !f.dead){
       let regen = (f.hp < f.maxHp*0.3) ? 2 : 1;
-      if(f.weaponX>0) regen = 3;
+      if(f.weaponX>0) regen = 2;
       const healEvery = (f.weaponX>0) ? 1 : 2.5;
       f.healT += dt;
       if(f.healT >= healEvery){
@@ -3803,7 +3803,7 @@ function update(dt){
           spark(e.x,e.y,'#2bd4a8',4,130);
         }
         if(f.def.claws){
-          if(f.weaponX>0) mdmg=Math.round(mdmg*1.5);
+          if(f.weaponX>0) mdmg=Math.round(mdmg*1.25);
           e.bleed=Math.max(e.bleed||0,3); e.bleedSrc=f;
           spark(e.x,e.y,'#c0c6cf',5,150);
         }
@@ -6487,7 +6487,7 @@ const ABIL_DESC={
   s_hiroshi:{en:'6s of darkness: enemies miss 70% of attacks and are slowed.',tr:'6 sn karanlık: rakipler saldırılarının yüzde 70 kadarını ıskalar ve yavaşlar.'},
   s_thor:{en:'8s storm: 4 lightning bolts a second on random spots, 7 dmg each.',tr:'8 sn fırtına: saniyede rastgele yerlere 4 yıldırım, her biri 7 hasar.'},
   s_dante:{en:'6s demon form: +40% attack and move speed, +2 HP a second.',tr:'6 sn şeytan formu: yüzde 40 saldırı ve hareket hızı, saniyede 2 can.'},
-  s_logan:{en:'6s adamantium form: takes 50% less damage.',tr:'6 sn adamantyum formu: yüzde 50 daha az hasar alır.'},
+  s_logan:{en:'4s adamantium form: takes 30% less damage, heals and hits harder.',tr:'4 sn adamantyum formu: yüzde 30 daha az hasar alır, iyileşir ve daha sert vurur.'},
   s_jhin:{en:'Stands rooted and fires 4 giant piercing rounds, 16 dmg each.',tr:'Sabit durup 4 dev delici mermi atar, her biri 16 hasar.'},
   s_strange:{en:'Binds every enemy for 1s, then they move 50% slower for 6s.',tr:'Tüm rakipleri 1 sn bağlar, sonra 6 sn yüzde 50 yavaş hareket ederler.'},
   s_flash:{en:'Three light-speed passes across the arena, 14 dmg each.',tr:'Arenada ışık hızında 3 geçiş, her biri 14 hasar.'},
@@ -7219,7 +7219,7 @@ window.BWAds=Ads; Ads.init();
    Single-elimination brackets (8 or 16), points for correct picks.
    Odds start from simulated head-to-head records (30 duels per pairing, H2H_PRIOR)
    and shift with the results this player sees. Everything is stored in this browser. */
-const H2H_PRIOR={"thor|aspawa":[3,27],"thor|woddy":[10,20],"thor|denji":[10,20],"thor|seishiro":[7,23],"thor|labu":[4,26],"thor|emmerich":[5,25],"thor|hiroshi":[10,20],"thor|unmei":[6,24],"thor|tyranox":[13,17],"thor|dante":[4,26],"thor|flash":[8,22],"thor|messi":[2,28],"thor|jhin":[5,25],"thor|logan":[0,30],"thor|viego":[11,19],"thor|strange":[1,29],"aspawa|woddy":[7,23],"aspawa|denji":[23,6],"aspawa|seishiro":[15,15],"aspawa|labu":[14,16],"aspawa|emmerich":[11,19],"aspawa|hiroshi":[16,14],"aspawa|unmei":[16,14],"aspawa|tyranox":[18,12],"aspawa|dante":[20,10],"aspawa|flash":[2,28],"aspawa|messi":[12,18],"aspawa|jhin":[9,21],"aspawa|logan":[0,30],"aspawa|viego":[23,7],"aspawa|strange":[7,23],"woddy|denji":[14,16],"woddy|seishiro":[23,7],"woddy|labu":[20,10],"woddy|emmerich":[19,11],"woddy|hiroshi":[17,13],"woddy|unmei":[26,4],"woddy|tyranox":[14,16],"woddy|dante":[23,7],"woddy|flash":[23,7],"woddy|messi":[27,3],"woddy|jhin":[14,16],"woddy|logan":[3,27],"woddy|viego":[21,9],"woddy|strange":[11,19],"denji|seishiro":[12,18],"denji|labu":[4,26],"denji|emmerich":[6,24],"denji|hiroshi":[10,20],"denji|unmei":[14,16],"denji|tyranox":[13,17],"denji|dante":[11,19],"denji|flash":[6,24],"denji|messi":[14,16],"denji|jhin":[8,22],"denji|logan":[0,30],"denji|viego":[15,15],"denji|strange":[2,28],"seishiro|labu":[12,18],"seishiro|emmerich":[11,19],"seishiro|hiroshi":[9,21],"seishiro|unmei":[15,15],"seishiro|tyranox":[14,16],"seishiro|dante":[22,8],"seishiro|flash":[2,28],"seishiro|messi":[16,14],"seishiro|jhin":[11,19],"seishiro|logan":[0,30],"seishiro|viego":[18,12],"seishiro|strange":[3,27],"labu|emmerich":[13,17],"labu|hiroshi":[25,5],"labu|unmei":[19,11],"labu|tyranox":[25,5],"labu|dante":[25,5],"labu|flash":[3,27],"labu|messi":[24,6],"labu|jhin":[15,15],"labu|logan":[1,29],"labu|viego":[29,1],"labu|strange":[13,17],"emmerich|hiroshi":[20,10],"emmerich|unmei":[16,14],"emmerich|tyranox":[21,9],"emmerich|dante":[20,10],"emmerich|flash":[12,18],"emmerich|messi":[16,14],"emmerich|jhin":[13,17],"emmerich|logan":[0,30],"emmerich|viego":[24,6],"emmerich|strange":[4,26],"hiroshi|unmei":[8,22],"hiroshi|tyranox":[17,13],"hiroshi|dante":[14,16],"hiroshi|flash":[7,23],"hiroshi|messi":[15,15],"hiroshi|jhin":[15,15],"hiroshi|logan":[0,30],"hiroshi|viego":[18,12],"hiroshi|strange":[15,15],"unmei|tyranox":[28,2],"unmei|dante":[19,11],"unmei|flash":[5,25],"unmei|messi":[16,14],"unmei|jhin":[6,24],"unmei|logan":[0,30],"unmei|viego":[21,9],"unmei|strange":[13,17],"tyranox|dante":[17,13],"tyranox|flash":[6,24],"tyranox|messi":[11,19],"tyranox|jhin":[5,25],"tyranox|logan":[2,28],"tyranox|viego":[11,19],"tyranox|strange":[4,26],"dante|flash":[3,27],"dante|messi":[20,10],"dante|jhin":[14,16],"dante|logan":[0,30],"dante|viego":[14,16],"dante|strange":[5,25],"flash|messi":[21,9],"flash|jhin":[24,6],"flash|logan":[27,3],"flash|viego":[28,2],"flash|strange":[22,8],"messi|jhin":[25,5],"messi|logan":[0,30],"messi|viego":[23,7],"messi|strange":[16,14],"jhin|logan":[0,30],"jhin|viego":[21,9],"jhin|strange":[5,25],"logan|viego":[30,0],"logan|strange":[30,0],"viego|strange":[2,28]};
+const H2H_PRIOR={"thor|aspawa":[4,26],"thor|woddy":[9,21],"thor|denji":[9,21],"thor|seishiro":[10,20],"thor|labu":[5,25],"thor|emmerich":[5,25],"thor|hiroshi":[11,19],"thor|unmei":[4,26],"thor|tyranox":[11,19],"thor|dante":[8,22],"thor|flash":[4,26],"thor|messi":[10,20],"thor|jhin":[6,24],"thor|logan":[8,22],"thor|viego":[13,17],"thor|strange":[1,29],"aspawa|woddy":[9,21],"aspawa|denji":[24,6],"aspawa|seishiro":[13,17],"aspawa|labu":[8,22],"aspawa|emmerich":[12,18],"aspawa|hiroshi":[18,12],"aspawa|unmei":[8,22],"aspawa|tyranox":[11,19],"aspawa|dante":[15,15],"aspawa|flash":[4,26],"aspawa|messi":[16,14],"aspawa|jhin":[10,20],"aspawa|logan":[19,11],"aspawa|viego":[24,6],"aspawa|strange":[8,22],"woddy|denji":[13,16],"woddy|seishiro":[22,8],"woddy|labu":[24,6],"woddy|emmerich":[19,11],"woddy|hiroshi":[24,6],"woddy|unmei":[24,6],"woddy|tyranox":[16,14],"woddy|dante":[25,5],"woddy|flash":[23,7],"woddy|messi":[23,7],"woddy|jhin":[19,11],"woddy|logan":[17,13],"woddy|viego":[27,3],"woddy|strange":[6,24],"denji|seishiro":[14,16],"denji|labu":[5,25],"denji|emmerich":[7,23],"denji|hiroshi":[14,16],"denji|unmei":[5,25],"denji|tyranox":[10,20],"denji|dante":[11,19],"denji|flash":[13,17],"denji|messi":[12,18],"denji|jhin":[10,20],"denji|logan":[14,15],"denji|viego":[13,17],"denji|strange":[3,27],"seishiro|labu":[9,21],"seishiro|emmerich":[3,27],"seishiro|hiroshi":[10,20],"seishiro|unmei":[15,15],"seishiro|tyranox":[24,6],"seishiro|dante":[16,14],"seishiro|flash":[8,22],"seishiro|messi":[20,10],"seishiro|jhin":[19,11],"seishiro|logan":[9,21],"seishiro|viego":[18,12],"seishiro|strange":[8,22],"labu|emmerich":[17,13],"labu|hiroshi":[24,6],"labu|unmei":[21,9],"labu|tyranox":[27,3],"labu|dante":[24,6],"labu|flash":[6,24],"labu|messi":[14,16],"labu|jhin":[21,9],"labu|logan":[19,11],"labu|viego":[27,3],"labu|strange":[17,13],"emmerich|hiroshi":[22,8],"emmerich|unmei":[18,12],"emmerich|tyranox":[23,7],"emmerich|dante":[19,11],"emmerich|flash":[9,21],"emmerich|messi":[9,21],"emmerich|jhin":[10,20],"emmerich|logan":[23,7],"emmerich|viego":[20,10],"emmerich|strange":[9,21],"hiroshi|unmei":[5,25],"hiroshi|tyranox":[17,13],"hiroshi|dante":[12,18],"hiroshi|flash":[8,22],"hiroshi|messi":[19,11],"hiroshi|jhin":[20,10],"hiroshi|logan":[13,17],"hiroshi|viego":[20,10],"hiroshi|strange":[12,18],"unmei|tyranox":[24,6],"unmei|dante":[17,13],"unmei|flash":[8,22],"unmei|messi":[12,18],"unmei|jhin":[14,16],"unmei|logan":[7,23],"unmei|viego":[17,13],"unmei|strange":[13,17],"tyranox|dante":[19,11],"tyranox|flash":[7,23],"tyranox|messi":[13,17],"tyranox|jhin":[3,27],"tyranox|logan":[16,14],"tyranox|viego":[16,14],"tyranox|strange":[9,21],"dante|flash":[6,24],"dante|messi":[15,15],"dante|jhin":[12,18],"dante|logan":[4,26],"dante|viego":[20,10],"dante|strange":[6,24],"flash|messi":[28,2],"flash|jhin":[26,4],"flash|logan":[30,0],"flash|viego":[30,0],"flash|strange":[22,8],"messi|jhin":[21,9],"messi|logan":[8,22],"messi|viego":[27,3],"messi|strange":[14,16],"jhin|logan":[17,13],"jhin|viego":[20,10],"jhin|strange":[8,22],"logan|viego":[20,10],"logan|strange":[14,16],"viego|strange":[2,28]};
 const TT={
   en:{ menu:'🏆 Tournament', title:'🏆 Tournament', setupSub:'Pick the fighters, then call every match before it starts.',
     size:'Bracket size', random:'🎲 Random', start:'Start tournament', chosen:(n,s)=>`${n}/${s} fighters chosen`,
