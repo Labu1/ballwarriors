@@ -6568,7 +6568,33 @@ function listCost(list){ let t=0; for(const a of (list||[]).slice(0,40)){ const 
 
 const BOT_EXAMPLE={name:'SPARKY',color:'#2fb5a6',face:'robot',weapon:'spear',stats:{hp:3,dmg:3,spd:4,rate:2},ulti:'viego',sup:'custom',supName:'STAR BURST',supCost:170,passive:'evade',useCode:true,code:BOT_TEMPLATE+SUPER_TEMPLATE};
 
-function loadBots(){ try{ const a=JSON.parse(localStorage.getItem(BOT_KEY)||'[]'); return Array.isArray(a)?a.filter(validBot):[]; }catch(e){ return []; } }
+// Saved bots are repaired, never dropped: if a game update removes an ability, weapon or passive a bot
+// relied on, the bot switches to a safe default instead of disappearing from the player's browser.
+function repairBot(c){
+  if(!c || typeof c!=='object' || typeof c.name!=='string') return null;
+  if(validBot(c)) return c;
+  const r=Object.assign({},c), codeOk=r.useCode && typeof r.code==='string';
+  if(!BOT_WEAPONS[r.weapon]) r.weapon=Object.keys(BOT_WEAPONS)[0];
+  if(!(BOT_ULTIS.includes(r.ulti) || (r.ulti==='custom' && codeOk))) r.ulti=BOT_ULTIS[0];
+  if(!(BOT_SUPERS.includes(r.sup) || (r.sup==='custom' && codeOk))) r.sup=BOT_SUPERS[0];
+  if(!BL.en.passives[r.passive]) r.passive='none';
+  const st=(r.stats&&typeof r.stats==='object')?r.stats:{}, ks=['hp','dmg','spd','rate'];
+  r.stats={}; for(const k of ks){ const v=Math.round(+st[k]); r.stats[k]=Number.isFinite(v)?Math.max(1,Math.min(5,v)):3; }
+  while(ks.reduce((t,k)=>t+r.stats[k],0)>BOT_POINTS){ const k=ks.reduce((a,b)=>r.stats[a]>=r.stats[b]?a:b); r.stats[k]--; }
+  if(!/^#[0-9a-f]{6}$/i.test(r.color||'')) r.color='#3d7bfd';
+  if(!BL.en.faces[r.face]) r.face=Object.keys(BL.en.faces)[0];
+  if(!r.uid) r.uid=newUid();
+  return validBot(r)?r:null;
+}
+function loadBots(){
+  try{
+    const a=JSON.parse(localStorage.getItem(BOT_KEY)||'[]'); if(!Array.isArray(a)) return [];
+    const out=[]; let changed=false;
+    for(const c of a){ const r=repairBot(c); if(r){ out.push(r); if(r!==c) changed=true; } }
+    if(changed) saveBots(out);   // keep the repaired copies
+    return out;
+  }catch(e){ return []; }
+}
 function saveBots(list){ try{ localStorage.setItem(BOT_KEY, JSON.stringify(list)); return true; }catch(e){ return false; } }
 function validBot(c){
   const codeOk=c && c.useCode && typeof c.code==='string';
