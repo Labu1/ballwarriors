@@ -306,6 +306,46 @@
   .t-seed.out { opacity:.45; }
   .t-trophy { font-size:64px; line-height:1; filter:drop-shadow(0 4px 0 rgba(27,27,27,.35)); animation:bob 1.6s ease-in-out infinite; }
   #speedBtn { position:absolute; right:10px; top:10px; z-index:6; width:auto; margin:0; padding:6px 12px; font-size:13px; }
+
+  /* ---- Bot Lab 2 ---- */
+  body.bl-wide #app { max-width:820px; }
+  @media (min-width:860px){ body.bl-wide #botlab { max-width:760px; } }
+  body.bl-wide .ad-rail { display:none !important; }
+  @media (min-width:860px){ body.bl-wide .bl-ed { height:440px; } }
+  .bl-tabs { display:flex; gap:6px; width:100%; flex-wrap:wrap; }
+  .bl-tab { flex:1; min-width:72px; border:3px solid #1b1b1b; border-radius:11px; background:#fff; font:900 13px system-ui,sans-serif; padding:8px 4px; cursor:pointer; box-shadow:0 3px 0 #1b1b1b; color:#1b1b1b; }
+  .bl-tab.on { background:#ffd23f; }
+  .bl-ed { display:flex; border:2.5px solid #1b1b1b; border-radius:10px; overflow:hidden; background:#1e1b24; height:360px; width:100%; }
+  .bl-gut { width:34px; flex-shrink:0; overflow:hidden; background:#15131a; color:#6f6a7c; font:12.5px/1.55 ui-monospace,Menlo,Consolas,monospace; text-align:right; padding:8px 6px 8px 0; box-sizing:border-box; }
+  .bl-gut .el { color:#ff8a80; background:rgba(255,82,82,.25); }
+  .bl-edw { position:relative; flex:1; min-width:0; }
+  #botlab .bl-edw pre, #botlab .bl-edw textarea { position:absolute; inset:0; margin:0; padding:8px 10px; font:12.5px/1.55 ui-monospace,Menlo,Consolas,monospace; white-space:pre; overflow:auto;
+    tab-size:2; border:0; border-radius:0; box-sizing:border-box; letter-spacing:0; width:100%; height:100%; box-shadow:none; }
+  #botlab .bl-edw pre { color:#e6e3ee; pointer-events:none; background:transparent; }
+  #botlab .bl-edw textarea { color:transparent; background:transparent; caret-color:#ffd23f; resize:none; outline:none; -webkit-text-fill-color:transparent; }
+  #botlab .bl-edw textarea::selection { background:rgba(255,210,63,.35); }
+  @media (pointer:coarse){ #botlab .bl-edw pre, #botlab .bl-edw textarea, .bl-gut { font-size:16px; } }
+  .bl-edw pre .k, .bl-tut pre .k { color:#ff79c6; } .bl-edw pre .s, .bl-tut pre .s { color:#f1fa8c; } .bl-edw pre .n, .bl-tut pre .n { color:#bd93f9; }
+  .bl-edw pre .c, .bl-tut pre .c { color:#7f8aa3; font-style:italic; } .bl-edw pre .a, .bl-tut pre .a { color:#50fa7b; } .bl-edw pre .h, .bl-tut pre .h { color:#8be9fd; }
+  .bl-edw pre .el { background:rgba(255,82,82,.3); }
+  .bl-snips { display:flex; flex-wrap:wrap; gap:5px; align-items:center; margin-top:8px; }
+  .bl-snips small { font-weight:800; color:#615a6d; margin-right:2px; }
+  .bl-snip { font:700 11.5px ui-monospace,Menlo,Consolas,monospace; border:2px solid #1b1b1b; border-radius:7px; background:#fff; padding:3px 7px; cursor:pointer; color:#1b1b1b; }
+  .bl-snip:active { background:#ffd23f; }
+  .bl-tut { background:#f6f3ee; border-radius:10px; padding:10px 12px; }
+  .bl-tut b { display:block; font-size:15px; margin-bottom:4px; } .bl-tut p { margin:0 0 8px; font-size:13px; line-height:1.45; color:#3d3846; }
+  .bl-tut pre { background:#1e1b24; color:#e6e3ee; border-radius:8px; padding:8px 10px; font:12px/1.5 ui-monospace,Menlo,Consolas,monospace; overflow-x:auto; margin:0; white-space:pre; }
+  .bl-prevbox { display:flex; flex-direction:column; align-items:center; gap:4px; }
+  .bl-prevbox canvas { width:100%; max-width:280px; aspect-ratio:280/220; border:2.5px solid #1b1b1b; border-radius:12px; background:#ebe6dc; }
+  .bl-prevbox small { font-weight:800; color:#615a6d; }
+  .bl-rhead { font-weight:900; font-size:28px; text-align:center; letter-spacing:1px; }
+  .bl-rsub { text-align:center; font-weight:800; color:#615a6d; margin-bottom:8px; }
+  .bl-rgrid { display:grid; grid-template-columns:repeat(auto-fit,minmax(96px,1fr)); gap:6px; }
+  .bl-rc { background:#f6f3ee; border-radius:10px; padding:7px 8px; text-align:center; }
+  .bl-rc small { display:block; font-size:10.5px; font-weight:800; color:#6b6375; } .bl-rc b { font-size:19px; font-weight:900; }
+  .bl-bars { display:flex; align-items:flex-end; gap:2px; height:80px; background:#f6f3ee; border-radius:10px; padding:6px; }
+  .bl-bars i { flex:1; background:#ff5fa2; border-radius:3px 3px 0 0; min-height:2px; }
+  .bl-tips { margin:4px 0 0; padding-left:18px; font-size:13px; line-height:1.45; }
 </style>
 </head>
 <body>
@@ -1566,9 +1606,9 @@ const FIGHTER_INFO={
 /* ============ DOM ============ */
 const $ = id => document.getElementById(id);
 const screens = { menu:$('menuScreen'), select:$('selectScreen'), game:$('gameScreen'), info:$('infoScreen'), botlab:$('botlabScreen'), tourney:$('tourneyScreen') };
-function show(name){ for(const k in screens) screens[k].classList.toggle('hidden', k!==name); if(window.BWAds) BWAds.onScreen(name); }
+function show(name){ for(const k in screens) screens[k].classList.toggle('hidden', k!==name); document.body.classList.toggle('bl-wide', name==='botlab'); if(window.BWAds) BWAds.onScreen(name); }
 
-const cv = $('cv'), ctx = cv.getContext('2d');
+const cv = $('cv'); let ctx = cv.getContext('2d');
 let W=400, H=400, DPR=1;
 function sizeCanvas(){
   const wrap = $('canvasWrap');
@@ -2131,7 +2171,7 @@ $('btn2v2').addEventListener('click',()=>{ ac(); mode='2v2'; duelPicks=[]; [...g
 $('btnBoss').addEventListener('click',()=>{ ac(); mode='boss'; duelPicks=[]; [...grid.children].forEach(c=>c.classList.remove('p1','p2')); $('btnFight').classList.add('hidden'); updateSelectHint(); show('select'); });
 $('btnBackSel').addEventListener('click',()=>show('menu'));
 $('btnFight').addEventListener('click',()=>startGame(duelPicks.slice()));
-$('backBtn').addEventListener('click',()=>{ stopGame(); if(game && game.tourney && !game.over){ show('tourney'); TOURNEY.render(); } else if(game && game.tourney){ TOURNEY.continueAfter(); } else show('menu'); });
+$('backBtn').addEventListener('click',()=>{ stopGame(); if(game && game.blTest){ BotLab.finishTest(null); return; } if(game && game.tourney && !game.over){ show('tourney'); TOURNEY.render(); } else if(game && game.tourney){ TOURNEY.continueAfter(); } else show('menu'); });
 $('btnMenu').addEventListener('click',()=>{ stopGame(); Ads.between('to_menu',()=>show('menu')); });
 $('btnRematch').addEventListener('click',()=>{ const r=game.roster.slice(); Ads.between('rematch',()=>startGame(r)); });
 
@@ -2640,7 +2680,12 @@ function applyDamage(target, attacker, amount, kx, ky){
   if(target.weaponX>0) dmg*=0.7;   // Weapon X: adamantium skeleton, -30% damage taken
   if(target.shieldT>0) dmg*=0.4;   // Doom's force field
   target.hp-=dmg;
-  if(attacker){ const credit=attacker.master||attacker; credit.dmgDealt=(credit.dmgDealt||0)+dmg; }
+  target.lastHurtT=game.time;
+  if(target.tStats){ target.tStats.taken+=dmg; target._tkf=(target._tkf||0)+dmg; }
+  if(attacker){ const credit=attacker.master||attacker; credit.dmgDealt=(credit.dmgDealt||0)+dmg; credit.lastHitT=game.time;
+    if(credit.tStats){ credit.tStats.dealt+=dmg; credit.tStats.hits++; const sec=Math.floor(game.time); credit.tStats.tl[sec]=(credit.tStats.tl[sec]||0)+dmg; } }
+  if(attacker && attacker.def.bot && attacker.def.passive==='custom' && !attacker.dead) BotBrains.event(attacker,'hit',target);
+  if(target.def.bot && target.def.passive==='custom' && attacker && target.hp>0) BotBrains.event(target,'hurt',attacker);
   if(attacker && attacker.def.passive==='lifesteal' && !attacker.dead) attacker.hp=Math.min(attacker.maxHp, attacker.hp+dmg*0.2);
   if(target.def.passive==='thorns' && attacker && !attacker.dead && !target._thorn && !attacker._thorn){
     target._thorn=true; applyDamage(attacker, target, Math.max(1,Math.round(dmg*0.25))); target._thorn=false;
@@ -2663,6 +2708,7 @@ function applyDamage(target, attacker, amount, kx, ky){
   game.shake=Math.max(game.shake, dmg>=18?7:4);
   (dmg>=18?SFX.heavy:SFX.hit)();
   if(attacker && attacker.def.burns){ target.burn=3; target.burnSrc=attacker; }
+  if(target.hp<=0 && attacker){ const cr=attacker.master||attacker; if(cr.def.bot && cr.def.passive==='custom' && !cr.dead) BotBrains.event(cr,'kill',target); }
   if(target.hp<=0){ killFighter(target); }
 }
 
@@ -2747,6 +2793,7 @@ function killFighter(f){
 function endGame(winner){
   game.over=true;
   if(game.trackMode) bwTrack('match_end',{ game_mode:game.trackMode, winner:winner?winner.def.name:'draw', seconds:Math.round(game.time) });
+  if(game.blTest){ setTimeout(()=>{ if(game && game.blTest) BotLab.finishTest(winner); },1200); return; }
   if(game.tourney){ if(!game.tInstant) setTimeout(()=>{ if(game && game.tourney && !screens.game.classList.contains('hidden')) TOURNEY.onEnd(); },900); return; }
   setTimeout(()=>{
     $('winnerText').textContent = winner ? winner.def.name+T('wins') : T('draw');
@@ -2763,6 +2810,7 @@ function triggerSpecial(f){
   const foes=aliveFoes(f);
   if(foes.length===0) return;
   f.power=0;
+  if(f.tStats) f.tStats.ultis++;
   announce(f.def.special, f.def.color);
   SFX.special();
   game.shake=Math.max(game.shake,6);
@@ -3123,6 +3171,7 @@ function doSnap(f){
 function triggerSuper(f){
   const foes=aliveFoes(f);
   if(foes.length===0) return;
+  if(f.tStats) f.tStats.supers++;
   // Aspawa in Demon Form: super is now the Soul Scythe throw
   if(f.def.id==='aspawa' && f.demon){
     f.super=0;
@@ -3516,7 +3565,7 @@ function loop(t){
   rafId=requestAnimationFrame(loop);
   let dt=(t-lastT)/1000; lastT=t;
   if(dt>0.05) dt=0.05;
-  const reps=(game.tourney && typeof TOURNEY!=='undefined')?TOURNEY.speed:1;   // tournament fast-forward
+  const reps=(game.tourney && typeof TOURNEY!=='undefined')?TOURNEY.speed:(game.blTest?BotLab.testSpeed:1);   // tournament / test fast-forward
   for(let i=0;i<reps;i++){ let d=dt; if(game.slowmo>0){ game.slowmo-=d; d*=0.3; } update(d); }
   draw();
 }
@@ -5503,7 +5552,8 @@ function draw(){
       ctx.lineTo(f.x, f.y+f.r*0.48);
       ctx.closePath(); ctx.fill(); ctx.stroke();
     }
-    if(f.def.bot) drawBotFace(f,S);
+    if(f.def.bot) drawBotLook(f,S);
+    if(f.def.dummy) drawDummy(f,S);
     if(f.def.infinity || f.def.id==='illusion') drawInfBody(f,S);
     // DOCTOR DOOM: green hood, iron mask, glowing eye slits, force field
     if(f.def.doom){
@@ -5965,6 +6015,7 @@ function draw(){
   }
   drawDoomFx(g,S);
   drawInfFx(g,S);
+  drawBotLab2Over(g,S);
   /* boss telegraphs */
   for(const t of g.bossTele){
     const k=Math.min(1,t.t/t.dur), pulse=0.5+0.5*Math.sin(g.time*24);
@@ -6995,6 +7046,11 @@ function normAction(a,f){
     case 'buff': Object.assign(r,{speed:N(o.speed,0,0.6,0.3), damage:N(o.damage,0,0.6,0), seconds:N(o.seconds,1,8,3)}); break;
     case 'summon': Object.assign(r,{count:Math.round(N(o.count,1,3,1)), hp:N(o.hp,5,30,12), damage:Math.round(N(o.damage,1,5,2)), seconds:N(o.seconds,3,12,8)}); break;
     case 'zone': Object.assign(r,{at:o.at==='self'?'self':'nearest', radius:N(o.radius,30,160,70), dps:N(o.dps,0,5,2), slow:N(o.slow,0,0.7,0), seconds:N(o.seconds,1,6,3), color:hex(o.color)}); break;
+    case 'laser': Object.assign(r,{angle:dir(), length:N(o.length,80,500,260), width:N(o.width,6,30,12), damage:N(o.damage,0,12,5), slow:N(o.slow,0,3,0), color:hex(o.color)}); break;
+    case 'mine': Object.assign(r,{at:['self','nearest','random'].includes(o.at)?o.at:'self', count:Math.round(N(o.count,1,3,1)), damage:N(o.damage,0,12,6), radius:N(o.radius,30,120,60), arm:N(o.arm,0.3,2,0.6), seconds:N(o.seconds,3,15,8), color:hex(o.color)}); break;
+    case 'vortex': Object.assign(r,{at:o.at==='self'?'self':'nearest', radius:N(o.radius,60,200,120), pull:N(o.pull,50,400,180), seconds:N(o.seconds,1,4,2), dps:N(o.dps,0,3,0), color:hex(o.color)}); break;
+    case 'chain': Object.assign(r,{damage:N(o.damage,0,10,4), jumps:Math.round(N(o.jumps,1,5,3)), range:N(o.range,80,300,180), stun:N(o.stun,0,0.5,0), color:hex(o.color)}); break;
+    case 'orbit': Object.assign(r,{count:Math.round(N(o.count,1,6,3)), damage:N(o.damage,0,6,2), radius:N(o.radius,30,90,50), seconds:N(o.seconds,2,10,5), speed:N(o.speed,1,6,3), color:hex(o.color)}); break;
     case 'say': Object.assign(r,{text:String(o.text||'').slice(0,28)}); break;
     default: return null;
   }
@@ -7011,6 +7067,11 @@ function costOf(a){
     case 'buff': return (a.speed+a.damage)*a.seconds*15;
     case 'summon': return a.count*(a.hp*0.6+a.damage*4+a.seconds);
     case 'zone': return a.dps*a.seconds*(a.radius/60)*1.6+a.slow*a.seconds*5;
+    case 'laser': return a.damage*3*(1+a.length/400)+a.width*0.25+a.slow*3;
+    case 'mine': return a.count*(a.damage*2*(1+a.radius/120)+2);
+    case 'vortex': return a.pull/25*a.seconds+a.dps*a.seconds*3+a.radius/25;
+    case 'chain': return a.damage*a.jumps*2+a.stun*a.jumps*10+a.range/50;
+    case 'orbit': return a.damage*a.seconds*2.4+a.count*3+a.speed;
     default: return 0;
   }
 }
@@ -7027,7 +7088,7 @@ function repairBot(c){
   if(!BOT_WEAPONS[r.weapon]) r.weapon=Object.keys(BOT_WEAPONS)[0];
   if(!(BOT_ULTIS.includes(r.ulti) || (r.ulti==='custom' && codeOk))) r.ulti=BOT_ULTIS[0];
   if(!(BOT_SUPERS.includes(r.sup) || (r.sup==='custom' && codeOk))) r.sup=BOT_SUPERS[0];
-  if(!BL.en.passives[r.passive]) r.passive='none';
+  if(!BL.en.passives[r.passive] || (r.passive==='custom' && !codeOk)) r.passive='none';
   const st=(r.stats&&typeof r.stats==='object')?r.stats:{}, ks=['hp','dmg','spd','rate'];
   r.stats={}; for(const k of ks){ const v=Math.round(+st[k]); r.stats[k]=Number.isFinite(v)?Math.max(1,Math.min(5,v)):3; }
   while(ks.reduce((t,k)=>t+r.stats[k],0)>BOT_POINTS){ const k=ks.reduce((a,b)=>r.stats[a]>=r.stats[b]?a:b); r.stats[k]--; }
@@ -7051,7 +7112,7 @@ function validBot(c){
   return c && typeof c==='object' && BOT_WEAPONS[c.weapon]
     && (BOT_ULTIS.includes(c.ulti) || (c.ulti==='custom' && codeOk))
     && (BOT_SUPERS.includes(c.sup) || (c.sup==='custom' && codeOk))
-    && BL.en.passives[c.passive] && c.stats && ['hp','dmg','spd','rate'].every(k=>Number.isInteger(c.stats[k])&&c.stats[k]>=1&&c.stats[k]<=5)
+    && BL.en.passives[c.passive] && (c.passive!=='custom'||codeOk) && c.stats && ['hp','dmg','spd','rate'].every(k=>Number.isInteger(c.stats[k])&&c.stats[k]>=1&&c.stats[k]<=5)
     && ['hp','dmg','spd','rate'].reduce((t,k)=>t+c.stats[k],0)<=BOT_POINTS;
 }
 function newUid(){ return Date.now().toString(36)+Math.floor(Math.random()*1e6).toString(36); }
@@ -7068,7 +7129,8 @@ function botDef(c){
   const d={ id:'bot_'+c.uid, bot:true, cfg:c, name:(c.name||'BOT').toUpperCase().slice(0,14), color:c.color, light:lighten(c.color),
     weapon:w.icon+' '+w.en, hp:STAT_TABLE.hp[lv('hp')], radius:23, moveMul:STAT_TABLE.spd[lv('spd')],
     special:u.special, superName:s.superName, superTime:s.superTime, ultiFrom:c.ulti, superFrom:c.sup,
-    passive:c.passive, face:c.face, botWeapon:c.weapon, tint:c.color, code:(c.useCode&&c.code)?c.code:'',
+    passive:c.passive, face:c.face, botWeapon:c.weapon, code:(c.useCode&&c.code)?c.code:'',
+    look:sanitizeLook(c.look,c.color), tint:sanitizeLook(c.look,c.color).bulletColor, wColor:sanitizeLook(c.look,c.color).weaponColor,
     powerMul:c.ulti==='custom'?ultiMulFromCost(+c.ultiCost||100):1 };
   if(w.melee) Object.assign(d,{weaponType:'melee', wLen:w.wLen, dmg:Math.max(1,STAT_TABLE.dmgMelee[lv('dmg')]+(w.dmg||0)),
     spin:STAT_TABLE.spin[lv('rate')]*(w.spinMul||1), hitCd:STAT_TABLE.hitCd[lv('rate')], dual:!!w.dual});
@@ -7119,49 +7181,61 @@ function botPassiveTick(alive,dt){
       if(f.bregT>=2){ f.bregT-=2; f.hp=Math.min(f.maxHp,f.hp+1); dmgNum(f.x,f.y-f.r-6,1,'#2ecc71'); }
     }
   }
+  updateBotLab2(alive,dt);
 }
 
 /* ---- code brains: user code runs in a Web Worker sandbox ---- */
-const BRAIN_SRC=`let fns={}; const memory={};
+const BRAIN_SRC=`let fns={}; const memory={}; let logs=[];
+self.log=function(){ try{ logs.push(Array.prototype.map.call(arguments,function(x){ try{ return (x&&typeof x==='object')?JSON.stringify(x):String(x); }catch(e){ return String(x); } }).join(' ').slice(0,140)); if(logs.length>40) logs.shift(); }catch(e){} };
+console.log=self.log;
+const ACTS=['projectile','shockwave','dash','teleport','buff','summon','zone','laser','mine','vortex','chain','orbit'];
+const HOOKS=['think','onUlti','onSuper','onHit','onHurt','onKill','onLowHp'];
+const EVF={hit:'onHit',hurt:'onHurt',kill:'onKill',low:'onLowHp'};
+function lineOf(err){ const m=/<anonymous>:(\\d+):(\\d+)/.exec(String(err&&err.stack||'')); return m?Math.max(1,(+m[1])-3):0; }
+function drain(){ const l=logs; logs=[]; return l; }
+function bad(err){ self.postMessage({type:'error', msg:String(err&&err.message||err), line:lineOf(err), logs:drain()}); }
 function clean(d){ const o=(d&&typeof d==='object')?d:{}; let mv=o.move;
   if(!(typeof mv==='number'&&isFinite(mv)) && !(mv&&typeof mv==='object'&&isFinite(mv.x)&&isFinite(mv.y))) mv=null;
   return {move:mv&&typeof mv==='object'?{x:+mv.x,y:+mv.y}:mv, ulti:o.ulti!==false, super:o.super!==false, say:typeof o.say==='string'?o.say.slice(0,28):''}; }
-function record(fn,st){ const list=[]; let off=0;
+function record(fn,st,other){ const list=[]; let off=0;
   const push=(type,o)=>{ if(list.length>=40) return; let c={}; try{ c=JSON.parse(JSON.stringify(o||{})); }catch(e){} list.push({type,delay:off,o:c}); };
   const act={};
-  for(const t of ['projectile','shockwave','dash','teleport','buff','summon','zone']) act[t]=o=>push(t,o);
+  for(const t of ACTS) act[t]=o=>push(t,o);
   act.heal=v=>push('heal',typeof v==='number'?{amount:v}:v);
   act.shield=v=>push('shield',typeof v==='number'?{seconds:v}:v);
   act.say=v=>push('say',{text:String(v)});
   act.after=(t,cb)=>{ t=Math.max(0,Math.min(4,+t||0)); const prev=off; off=Math.min(5,off+t); try{ cb&&cb(); } finally { off=prev; } };
-  fn(st.me, st.enemies, act, st); return list; }
+  fn(st.me, other===undefined?st.enemies:other, act, st); return list; }
 self.onmessage=e=>{ const m=e.data;
   if(m.type==='init'){
-    try{ const mk=new Function('memory','"use strict";\\n'+m.code+'\\n;return {think:typeof think==="function"?think:null, onUlti:typeof onUlti==="function"?onUlti:null, onSuper:typeof onSuper==="function"?onSuper:null};');
-      fns=mk(memory); self.postMessage({type:'ready', ok:!!(fns.think||fns.onUlti||fns.onSuper), has:{think:!!fns.think,ulti:!!fns.onUlti,sup:!!fns.onSuper}}); }
-    catch(err){ self.postMessage({type:'error', msg:String(err&&err.message||err)}); }
+    try{ const mk=new Function('memory','"use strict";\\n'+m.code+'\\n;return {'+HOOKS.map(h=>h+':typeof '+h+'==="function"?'+h+':null').join(',')+'};');
+      fns=mk(memory); const has={}; HOOKS.forEach(h=>{ has[h]=!!fns[h]; }); self.postMessage({type:'ready', ok:HOOKS.some(h=>fns[h]), has}); }
+    catch(err){ bad(err); }
     return;
   }
   if(m.type==='tick'){
-    if(!fns.think){ self.postMessage({type:'act', d:null}); return; }
-    try{ self.postMessage({type:'act', d:clean(fns.think(m.state.me, m.state.enemies, m.state, memory))}); }
-    catch(err){ self.postMessage({type:'error', msg:String(err&&err.message||err)}); }
+    if(!fns.think){ self.postMessage({type:'act', d:null, logs:drain()}); return; }
+    try{ self.postMessage({type:'act', d:clean(fns.think(m.state.me, m.state.enemies, m.state, memory)), logs:drain()}); }
+    catch(err){ bad(err); }
     return;
   }
-  if(m.type==='ability'){
-    const fn=m.which==='ulti'?fns.onUlti:fns.onSuper;
-    if(!fn){ self.postMessage({type:'actions', which:m.which, list:null}); return; }
-    try{ self.postMessage({type:'actions', which:m.which, list:record(fn,m.state)}); }
-    catch(err){ self.postMessage({type:'abilityError', which:m.which, msg:String(err&&err.message||err)}); }
+  if(m.type==='ability' || m.type==='event'){
+    const fn = m.type==='event' ? fns[EVF[m.ev]] : (m.which==='ulti'?fns.onUlti:fns.onSuper);
+    const which = m.type==='event' ? m.ev : m.which;
+    if(!fn){ self.postMessage({type:'actions', which, list:null}); return; }
+    try{ self.postMessage({type:'actions', which, list:record(fn,m.state, m.type==='event'&&m.other!=null?m.other:undefined), logs:drain()}); }
+    catch(err){ self.postMessage({type:'abilityError', which, msg:String(err&&err.message||err), line:lineOf(err), logs:drain()}); }
     return;
   }
   if(m.type==='check'){
-    const r={has:{think:!!fns.think,ulti:!!fns.onUlti,sup:!!fns.onSuper}};
+    const has={}; HOOKS.forEach(h=>{ has[h]=!!fns[h]; });
+    const r={has:{think:has.think, ulti:has.onUlti, sup:has.onSuper, ev:{hit:has.onHit, hurt:has.onHurt, kill:has.onKill, low:has.onLowHp}}};
     try{ if(fns.think) r.decision=clean(fns.think(m.state.me, m.state.enemies, m.state, memory));
       if(fns.onUlti) r.ulti=record(fns.onUlti,m.state);
       if(fns.onSuper) r.sup=record(fns.onSuper,m.state);
-      self.postMessage({type:'checked', r}); }
-    catch(err){ self.postMessage({type:'error', msg:String(err&&err.message||err)}); }
+      r.ev={}; for(const k in EVF){ const fn=fns[EVF[k]]; if(fn) r.ev[k]=record(fn,m.state, k==='low'?undefined:m.state.enemies[0]); }
+      r.logs=drain(); self.postMessage({type:'checked', r}); }
+    catch(err){ bad(err); }
   }
 };`;
 let BRAIN_URL=null;
@@ -7169,10 +7243,14 @@ function brainWorker(){
   try{ if(!BRAIN_URL) BRAIN_URL=URL.createObjectURL(new Blob([BRAIN_SRC],{type:'text/javascript'})); return new Worker(BRAIN_URL); }
   catch(e){ return null; }
 }
+function packFighter(f,e){
+  return {name:e.def.name, x:e.x, y:e.y, vx:e.vx, vy:e.vy, r:e.r, hp:Math.round(e.hp), maxHp:e.maxHp,
+    dist:Math.round(dist(f.x,f.y,e.x,e.y)), angle:Math.atan2(e.y-f.y,e.x-f.x), minion:!!e.minion, ranged:e.def.weaponType!=='melee', boss:!!e.def.boss,
+    stunned:(e.stun||0)>0, slowed:(e.slow||0)>0};
+}
 function brainState(f){
   const S=game.scale;
-  const pack=e=>({name:e.def.name, x:e.x, y:e.y, vx:e.vx, vy:e.vy, r:e.r, hp:Math.round(e.hp), maxHp:e.maxHp,
-    dist:Math.round(dist(f.x,f.y,e.x,e.y)), angle:Math.atan2(e.y-f.y,e.x-f.x), minion:!!e.minion, ranged:e.def.weaponType!=='melee', boss:!!e.def.boss});
+  const pack=e=>packFighter(f,e);
   const enemies=aliveFoes(f).filter(e=>e.airborne<=0).map(pack).sort((a,b)=>a.dist-b.dist);
   const allies=game.fighters.filter(e=>!e.dead&&e!==f&&allied(f,e)).map(pack);
   const bullets=[];
@@ -7183,8 +7261,11 @@ function brainState(f){
   bullets.sort((a,b)=>a.dist-b.dist); bullets.length=Math.min(bullets.length,20);
   const m=game.map;
   return { me:{x:f.x,y:f.y,vx:f.vx,vy:f.vy,r:f.r,hp:Math.round(f.hp),maxHp:f.maxHp,ulti:Math.round(f.power),super:Math.round(f.super),
-      ranged:f.def.weaponType!=='melee', reach:Math.round(f.r+(f.wLenNow||0)*S)},
+      ranged:f.def.weaponType!=='melee', reach:Math.round(f.r+(f.wLenNow||0)*S),
+      stunned:(f.stun||0)>0, slowed:(f.slow||0)>0, shielded:(f.cShieldT||0)>0,
+      lastHurt:f.lastHurtT!=null?Math.round((game.time-f.lastHurtT)*100)/100:99, lastHit:f.lastHitT!=null?Math.round((game.time-f.lastHitT)*100)/100:99},
     enemies, allies, bullets, arena:{w:W,h:H},
+    mines:(game.cMines||[]).filter(m=>m.owner===f).map(m=>({x:m.x,y:m.y,armed:m.arm<=0})),
     obstacles:{pillars:m?m.pillars.map(p=>({x:p.x,y:p.y,r:p.r})):[], walls:m?m.walls.map(w=>({x:w.x,y:w.y,w:w.w,h:w.h})):[]},
     time:Math.round(game.time*100)/100 };
 }
@@ -7206,10 +7287,21 @@ const BotBrains={
   },
   onMsg(b,m){
     if(b.dead) return;
-    if(m.type==='error'){ this.fail(b,m.msg); return; }
-    if(m.type==='act'){ b.pending=false; this.apply(b,m.d); }
-    if(m.type==='actions'){ b.abil=null; if(m.list) executeActions(b.f,m.list,m.which); else abilityFallback(b.f,m.which); }
-    if(m.type==='abilityError'){ b.abil=null; BotLab.lastError=b.f.def.name+': '+m.msg; floatText(b.f.x,b.f.y-b.f.r-14,BT('aiErr'),'#e33'); abilityFallback(b.f,m.which); }
+    if(m.logs && m.logs.length) b.logs=(b.logs||[]).concat(m.logs).slice(-30);
+    if(m.type==='error'){ BotLab.errLine=m.line||0; this.fail(b,(m.line?BT('line')(m.line):'')+m.msg); return; }
+    if(m.type==='act'){ b.pending=false; const lat=performance.now()-b.sentAt; b.lat=Math.round(b.lat?b.lat*0.9+lat*0.1:lat); b.cnt=(b.cnt||0)+1; this.apply(b,m.d); }
+    if(m.type==='actions'){ if(EV_FN[m.which]){ if(m.list) executeActions(b.f,m.list,m.which); return; }
+      b.abil=null; if(m.list) executeActions(b.f,m.list,m.which); else abilityFallback(b.f,m.which); }
+    if(m.type==='abilityError'){ BotLab.lastError=b.f.def.name+': '+(m.line?BT('line')(m.line):'')+m.msg; BotLab.errLine=m.line||0;
+      if(EV_FN[m.which]) return;
+      b.abil=null; floatText(b.f.x,b.f.y-b.f.r-14,BT('aiErr'),'#e33'); abilityFallback(b.f,m.which); }
+  },
+  event(f,ev,other){
+    if(!f.def.bot || f.def.passive!=='custom' || !f.def.code || game.over) return;
+    const b=this.list.find(x=>x.f===f); if(!b || b.dead || !b.w) return;
+    f.evCd=f.evCd||{}; if(game.time<(f.evCd[ev]||0)) return; f.evCd[ev]=game.time+EV_CD[ev];
+    if(f.tStats) f.tStats.events++;
+    b.w.postMessage({type:'event', ev, state:brainState(f), other:other?packFighter(f,other):null});
   },
   ability(f,which){
     const b=this.list.find(x=>x.f===f);
@@ -7219,7 +7311,7 @@ const BotBrains={
     if(!fn){ abilityFallback(f,which); return; }
     try{ const list=[]; let off=0;
       const push=(type,o)=>{ if(list.length<40) list.push({type,delay:off,o:Object.assign({},o||{})}); };
-      const act={}; for(const t of ['projectile','shockwave','dash','teleport','buff','summon','zone']) act[t]=o=>push(t,o);
+      const act={}; for(const t of ['projectile','shockwave','dash','teleport','buff','summon','zone','laser','mine','vortex','chain','orbit']) act[t]=o=>push(t,o);
       act.heal=v=>push('heal',typeof v==='number'?{amount:v}:v); act.shield=v=>push('shield',typeof v==='number'?{seconds:v}:v);
       act.say=v=>push('say',{text:String(v)}); act.after=(t,cb)=>{ const p=off; off=Math.min(5,off+Math.max(0,Math.min(4,+t||0))); try{ cb&&cb(); } finally { off=p; } };
       const st=brainState(f); fn(st.me,st.enemies,act,st); executeActions(f,list,which); }
@@ -7240,6 +7332,7 @@ const BotBrains={
   tick(dt){
     for(const b of this.list){
       if(b.dead || b.f.dead) continue;
+      b.rT=(b.rT||0)+dt; if(b.rT>=1){ b.rate=Math.round((b.cnt||0)/b.rT); b.cnt=0; b.rT=0; }
       b.acc+=dt; if(b.acc<1/30) continue; b.acc=0;
       if(b.abil && performance.now()-b.abil.at>1000){ const w=b.abil.which; b.abil=null; floatText(b.f.x,b.f.y-b.f.r-26,BT('aiTimeout'),'#e33'); abilityFallback(b.f,w); }
       if(b.w){
@@ -7262,7 +7355,7 @@ function abilityFallback(f,which){
   executeActions(f,[{type:'shockwave',delay:0,o:{radius:90,damage:5}}],which);
 }
 function executeActions(f,list,which){
-  const budget=ABIL_BUDGET[which==='ulti'?'ulti':'sup'];
+  const budget=ABIL_BUDGET[which]??ABIL_BUDGET.sup;
   let total=0;
   for(const raw of (list||[]).slice(0,40)){
     const a=normAction(raw,f); if(!a) continue;
@@ -7277,6 +7370,7 @@ function nearestFoe(f,far){
 }
 function runAction(f,a){
   const S=game.scale, ne=nearestFoe(f,false);
+  if(runAction2(f,a,ne)) return;
   switch(a.type){
     case 'projectile': {
       const ang=a.angle!=null?a.angle:(ne?Math.atan2(ne.y-f.y,ne.x-f.x):f.wAngle);
@@ -7338,6 +7432,7 @@ function runAction(f,a){
   }
 }
 function drawCustomFx(g,S){
+  drawBotLab2Floor(g,S);
   for(const z of (g.cZones||[])){
     const k=z.t/z.dur, a=Math.min(1,z.t*5,(z.dur-z.t)*3);
     ctx.globalAlpha=0.22*a; ctx.fillStyle=z.color; ctx.beginPath(); ctx.arc(z.x,z.y,z.r,0,Math.PI*2); ctx.fill();
@@ -7366,9 +7461,10 @@ function checkBotCode(code,cb){
   const finish=(ok,msg,r)=>{ if(done) return; done=true; try{ w&&w.terminate(); }catch(e){} cb(ok,msg,r||null); };
   if(!w){ finish(false,BT('codeErr')+'Web Worker'); return; }
   w.onmessage=e=>{ const m=e.data;
-    if(m.type==='error') finish(false,BT('codeErr')+m.msg);
+    if(m.type==='error') finish(false,BT('codeErr')+(m.line?BT('line')(m.line):'')+m.msg,{line:m.line||0});
     else if(m.type==='ready'){ if(!m.ok) finish(false,BT('codeNoThink')); else w.postMessage({type:'check',state:sample}); }
     else if(m.type==='checked'){ const r=m.r; r.ultiCost=r.ulti?listCost(r.ulti):null; r.supCost=r.sup?listCost(r.sup):null;
+      r.evCost={}; for(const k in (r.ev||{})) r.evCost[k]=listCost(r.ev[k]);
       finish(true, r.decision?BT('codeOk')+JSON.stringify(r.decision):'', r); }
   };
   w.onerror=e=>{ e.preventDefault&&e.preventDefault(); finish(false,BT('codeErr')+(e.message||'')); };
@@ -7403,7 +7499,7 @@ function drawBotFace(f,S){
   ctx.restore();
 }
 function drawBotWeapon(f,S,L){
-  const c=f.def.color, w=f.def.botWeapon;
+  const c=f.def.wColor||f.def.color, w=f.def.botWeapon;
   ctx.strokeStyle='#1b1b1b'; ctx.lineCap='round'; ctx.lineJoin='round';
   if(w==='sword'||w==='daggers'){
     ctx.lineWidth=5*S; ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(8*S,0); ctx.stroke();
@@ -7436,18 +7532,348 @@ function drawBotWeapon(f,S,L){
   }
 }
 
+
+/* ================= BOT LAB 2: blocks, events, looks, test arena ================= */
+// event hooks: budget per firing and cooldown (seconds)
+Object.assign(ABIL_BUDGET,{hit:10, hurt:10, kill:30, low:60});
+const EV_CD={hit:2, hurt:2.5, kill:0.5, low:1e9};
+const EV_FN={hit:'onHit', hurt:'onHurt', kill:'onKill', low:'onLowHp'};
+
+/* ---- looks ---- */
+const LOOK_OPTS={
+  pattern:['none','stripes','spots','split','ring','stars','zigzag'],
+  hat:['none','crown','horns','halo','cap','wizard','headphones','bow'],
+  trail:['none','sparks','fire','smoke','bubbles','rainbow','stars'],
+  aura:['none','glow','pulse','orbs']
+};
+const LOOK_NAMES={
+  en:{ pattern:{none:'Plain',stripes:'Stripes',spots:'Spots',split:'Two-tone',ring:'Ring',stars:'Stars',zigzag:'Zigzag'},
+       hat:{none:'None',crown:'Crown',horns:'Horns',halo:'Halo',cap:'Cap',wizard:'Wizard hat',headphones:'Headphones',bow:'Bow'},
+       trail:{none:'None',sparks:'Sparks',fire:'Fire',smoke:'Smoke',bubbles:'Bubbles',rainbow:'Rainbow',stars:'Stars'},
+       aura:{none:'None',glow:'Glow',pulse:'Pulse',orbs:'Orbiting orbs'} },
+  tr:{ pattern:{none:'Düz',stripes:'Çizgili',spots:'Benekli',split:'İki renk',ring:'Halka',stars:'Yıldızlı',zigzag:'Zikzak'},
+       hat:{none:'Yok',crown:'Taç',horns:'Boynuz',halo:'Hale',cap:'Kep',wizard:'Büyücü şapkası',headphones:'Kulaklık',bow:'Fiyonk'},
+       trail:{none:'Yok',sparks:'Kıvılcım',fire:'Ateş',smoke:'Duman',bubbles:'Baloncuk',rainbow:'Gökkuşağı',stars:'Yıldız'},
+       aura:{none:'Yok',glow:'Parıltı',pulse:'Nabız',orbs:'Dönen küreler'} }
+};
+const HEXC=/^#[0-9a-f]{6}$/i;
+function sanitizeLook(l,color){
+  l=(l&&typeof l==='object')?l:{};
+  const pickO=(k)=>LOOK_OPTS[k].includes(l[k])?l[k]:'none';
+  return { pattern:pickO('pattern'), hat:pickO('hat'), trail:pickO('trail'), aura:pickO('aura'),
+    color2:HEXC.test(l.color2||'')?l.color2:'#ffffff', hatColor:HEXC.test(l.hatColor||'')?l.hatColor:'#ffd23f',
+    weaponColor:HEXC.test(l.weaponColor||'')?l.weaponColor:(color||'#3d7bfd'),
+    bulletColor:HEXC.test(l.bulletColor||'')?l.bulletColor:(color||'#3d7bfd') };
+}
+function botStar(x,y,R,rot){
+  ctx.beginPath();
+  for(let i=0;i<10;i++){ const a=rot-Math.PI/2+i*Math.PI/5, rr=i%2?R*0.45:R; const px=x+Math.cos(a)*rr, py=y+Math.sin(a)*rr; if(i) ctx.lineTo(px,py); else ctx.moveTo(px,py); }
+  ctx.closePath();
+}
+// pattern, face and hat for a bot (called after the ball body is filled)
+function drawBotLook(f,S){
+  const L=f.def.look||sanitizeLook(null,f.def.color), r=f.r, x=f.x, y=f.y;
+  if(L.pattern!=='none'){
+    ctx.save(); ctx.beginPath(); ctx.arc(x,y,r-1.6*S,0,Math.PI*2); ctx.clip();
+    ctx.fillStyle=L.color2; ctx.strokeStyle=L.color2; ctx.globalAlpha=0.85;
+    if(L.pattern==='stripes'){ ctx.translate(x,y); ctx.rotate(-0.6); for(let k=-3;k<=3;k++) ctx.fillRect(k*r*0.5-r*0.11,-r*1.3,r*0.22,r*2.6); }
+    else if(L.pattern==='spots'){ for(const [dx,dy,rr] of [[-0.5,0.1,0.17],[0.38,0.42,0.15],[0.52,-0.12,0.11],[-0.18,0.62,0.11],[0.05,0.25,0.08],[-0.62,-0.35,0.09]]){ ctx.beginPath(); ctx.arc(x+dx*r,y+dy*r,rr*r,0,Math.PI*2); ctx.fill(); } }
+    else if(L.pattern==='split'){ ctx.fillRect(x,y-r,r,r*2); }
+    else if(L.pattern==='ring'){ ctx.lineWidth=r*0.2; ctx.beginPath(); ctx.arc(x,y,r*0.8,0,Math.PI*2); ctx.stroke(); }
+    else if(L.pattern==='stars'){ for(const [dx,dy,rr] of [[-0.55,0.3,0.16],[0.45,0.45,0.14],[0.55,-0.25,0.12],[-0.1,0.65,0.1]]){ botStar(x+dx*r,y+dy*r,rr*r,0.3); ctx.fill(); } }
+    else if(L.pattern==='zigzag'){ ctx.lineWidth=r*0.16; ctx.lineJoin='miter'; ctx.beginPath(); for(let i=0;i<=8;i++){ const px=x-r+i*r/4, py=y+r*0.28+(i%2?-r*0.16:r*0.16); if(i) ctx.lineTo(px,py); else ctx.moveTo(px,py); } ctx.stroke(); }
+    ctx.restore();
+  }
+  // faces
+  const lt=f.def.light, face=f.def.face;
+  ctx.save(); ctx.lineCap='round'; ctx.lineJoin='round';
+  if(face==='shades'){
+    ctx.fillStyle='#1b1b1b'; ctx.strokeStyle='#1b1b1b'; ctx.lineWidth=2.2*S;
+    ctx.beginPath(); ctx.moveTo(x-r*0.72,y-r*0.36); ctx.lineTo(x+r*0.72,y-r*0.36); ctx.stroke();
+    for(const sd of [-1,1]){ ctx.beginPath(); ctx.ellipse(x+sd*r*0.33,y-r*0.26,r*0.25,r*0.15,0,0,Math.PI*2); ctx.fill(); }
+    ctx.fillStyle='rgba(255,255,255,0.55)'; for(const sd of [-1,1]){ ctx.beginPath(); ctx.ellipse(x+sd*r*0.33-r*0.08,y-r*0.31,r*0.07,r*0.035,-0.3,0,Math.PI*2); ctx.fill(); }
+    ctx.lineWidth=2.4*S; ctx.beginPath(); ctx.moveTo(x-r*0.12,y+r*0.22); ctx.quadraticCurveTo(x+r*0.15,y+r*0.32,x+r*0.32,y+r*0.14); ctx.stroke();
+  } else if(face==='cat'){
+    ctx.fillStyle=f.def.color; ctx.strokeStyle='#1b1b1b'; ctx.lineWidth=2.2*S;
+    for(const sd of [-1,1]){ ctx.beginPath(); ctx.moveTo(x+sd*r*0.2,y-r*0.93); ctx.lineTo(x+sd*r*0.62,y-r*1.32); ctx.lineTo(x+sd*r*0.8,y-r*0.62); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle='#ffb3c7'; ctx.beginPath(); ctx.moveTo(x+sd*r*0.33,y-r*0.92); ctx.lineTo(x+sd*r*0.6,y-r*1.17); ctx.lineTo(x+sd*r*0.7,y-r*0.77); ctx.closePath(); ctx.fill(); ctx.fillStyle=f.def.color; }
+    ctx.fillStyle='#1b1b1b'; for(const sd of [-1,1]){ ctx.beginPath(); ctx.ellipse(x+sd*r*0.32,y-r*0.22,r*0.08,r*0.15,0,0,Math.PI*2); ctx.fill(); }
+    ctx.fillStyle='#ff8fab'; ctx.beginPath(); ctx.moveTo(x-r*0.08,y+r*0.02); ctx.lineTo(x+r*0.08,y+r*0.02); ctx.lineTo(x,y+r*0.12); ctx.closePath(); ctx.fill();
+    ctx.lineWidth=1.8*S; ctx.beginPath(); ctx.moveTo(x,y+r*0.12); ctx.quadraticCurveTo(x-r*0.1,y+r*0.28,x-r*0.2,y+r*0.18); ctx.moveTo(x,y+r*0.12); ctx.quadraticCurveTo(x+r*0.1,y+r*0.28,x+r*0.2,y+r*0.18); ctx.stroke();
+    ctx.lineWidth=1.2*S; for(const sd of [-1,1]) for(const k of [-0.06,0.06]){ ctx.beginPath(); ctx.moveTo(x+sd*r*0.28,y+r*(0.1+k)); ctx.lineTo(x+sd*r*0.72,y+r*(0.05+k*2)); ctx.stroke(); }
+  } else if(face==='skull'){
+    ctx.fillStyle='#1b1b1b';
+    for(const sd of [-1,1]){ ctx.beginPath(); ctx.ellipse(x+sd*r*0.32,y-r*0.2,r*0.2,r*0.23,0,0,Math.PI*2); ctx.fill(); }
+    ctx.beginPath(); ctx.moveTo(x,y+r*0.06); ctx.lineTo(x-r*0.09,y+r*0.22); ctx.lineTo(x+r*0.09,y+r*0.22); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle='#1b1b1b'; ctx.lineWidth=2*S; ctx.beginPath(); ctx.moveTo(x-r*0.38,y+r*0.42); ctx.lineTo(x+r*0.38,y+r*0.42); ctx.stroke();
+    for(let i=-2;i<=2;i++){ ctx.beginPath(); ctx.moveTo(x+i*r*0.15,y+r*0.34); ctx.lineTo(x+i*r*0.15,y+r*0.5); ctx.stroke(); }
+    ctx.fillStyle='#ff4d4d'; for(const sd of [-1,1]){ ctx.beginPath(); ctx.arc(x+sd*r*0.32,y-r*0.18,r*0.06,0,Math.PI*2); ctx.fill(); }
+  } else if(face==='sleepy'){
+    ctx.strokeStyle='#1b1b1b'; ctx.lineWidth=2.4*S;
+    for(const sd of [-1,1]){ ctx.beginPath(); ctx.arc(x+sd*r*0.33,y-r*0.3,r*0.15,0.15*Math.PI,0.85*Math.PI); ctx.stroke(); }
+    ctx.beginPath(); ctx.ellipse(x,y+r*0.25,r*0.1,r*0.08,0,0,Math.PI*2); ctx.stroke();
+    ctx.fillStyle='#1b1b1b'; ctx.font=`900 ${Math.round(r*0.38)}px system-ui,sans-serif`; ctx.textAlign='center';
+    const zz=(game&&game.time!==undefined?game.time:performance.now()/1000);
+    ctx.globalAlpha=0.6+0.4*Math.sin(zz*3); ctx.fillText('z',x+r*0.62,y-r*0.62); ctx.globalAlpha=1;
+  } else { ctx.restore(); drawBotFace(f,S); ctx.save(); }
+  ctx.restore();
+  // hats
+  if(L.hat!=='none'){
+    const hc=L.hatColor, top=y-r;
+    ctx.save(); ctx.lineJoin='round'; ctx.lineCap='round'; ctx.strokeStyle='#1b1b1b'; ctx.lineWidth=2.2*S; ctx.fillStyle=hc;
+    if(L.hat==='crown'){
+      ctx.beginPath(); ctx.moveTo(x-r*0.55,top+r*0.12); ctx.lineTo(x-r*0.6,top-r*0.42); ctx.lineTo(x-r*0.28,top-r*0.12); ctx.lineTo(x,top-r*0.52); ctx.lineTo(x+r*0.28,top-r*0.12); ctx.lineTo(x+r*0.6,top-r*0.42); ctx.lineTo(x+r*0.55,top+r*0.12); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle='#e84a5f'; ctx.beginPath(); ctx.arc(x,top-r*0.06,r*0.08,0,Math.PI*2); ctx.fill(); ctx.stroke();
+    } else if(L.hat==='horns'){
+      for(const sd of [-1,1]){ ctx.beginPath(); ctx.moveTo(x+sd*r*0.3,top+r*0.18); ctx.quadraticCurveTo(x+sd*r*0.55,top-r*0.25,x+sd*r*0.95,top-r*0.45); ctx.quadraticCurveTo(x+sd*r*0.72,top-r*0.02,x+sd*r*0.62,top+r*0.32); ctx.closePath(); ctx.fill(); ctx.stroke(); }
+    } else if(L.hat==='halo'){
+      const hy=top-r*0.3+Math.sin(((game&&game.time)||performance.now()/1000)*3)*r*0.05;
+      ctx.globalAlpha=0.35; ctx.strokeStyle=hc; ctx.lineWidth=r*0.3; ctx.beginPath(); ctx.ellipse(x,hy,r*0.55,r*0.16,0,0,Math.PI*2); ctx.stroke();
+      ctx.globalAlpha=1; ctx.lineWidth=r*0.1; ctx.beginPath(); ctx.ellipse(x,hy,r*0.55,r*0.16,0,0,Math.PI*2); ctx.stroke();
+    } else if(L.hat==='cap'){
+      ctx.beginPath(); ctx.arc(x,top+r*0.42,r*0.66,Math.PI*1.05,Math.PI*1.95); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(x+r*0.62,top+r*0.38,r*0.42,r*0.1,0,0,Math.PI*2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle='#ffffff'; ctx.beginPath(); ctx.arc(x,top-r*0.22,r*0.07,0,Math.PI*2); ctx.fill();
+    } else if(L.hat==='wizard'){
+      ctx.beginPath(); ctx.moveTo(x-r*0.62,top+r*0.22); ctx.quadraticCurveTo(x-r*0.1,top-r*0.4,x+r*0.12,top-r*1.15); ctx.quadraticCurveTo(x+r*0.2,top-r*0.4,x+r*0.62,top+r*0.22); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(x,top+r*0.22,r*0.8,r*0.13,0,0,Math.PI*2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle='#ffe066'; botStar(x+r*0.02,top-r*0.3,r*0.14,0); ctx.fill(); ctx.stroke();
+    } else if(L.hat==='headphones'){
+      ctx.lineWidth=r*0.12; ctx.strokeStyle='#1b1b1b'; ctx.beginPath(); ctx.arc(x,y-r*0.05,r*1.02,Math.PI*1.12,Math.PI*1.88); ctx.stroke();
+      ctx.lineWidth=r*0.06; ctx.strokeStyle=hc; ctx.beginPath(); ctx.arc(x,y-r*0.05,r*1.02,Math.PI*1.12,Math.PI*1.88); ctx.stroke();
+      ctx.strokeStyle='#1b1b1b'; ctx.lineWidth=2.2*S;
+      for(const sd of [-1,1]){ ctx.beginPath(); if(ctx.roundRect) ctx.roundRect(x+sd*r*0.98-r*0.14,y-r*0.38,r*0.28,r*0.5,r*0.1); else ctx.rect(x+sd*r*0.98-r*0.14,y-r*0.38,r*0.28,r*0.5); ctx.fill(); ctx.stroke(); }
+    } else if(L.hat==='bow'){
+      for(const sd of [-1,1]){ ctx.beginPath(); ctx.moveTo(x+sd*r*0.05,top+r*0.02); ctx.lineTo(x+sd*r*0.45,top-r*0.25); ctx.lineTo(x+sd*r*0.45,top+r*0.28); ctx.closePath(); ctx.fill(); ctx.stroke(); }
+      ctx.beginPath(); ctx.arc(x,top+r*0.02,r*0.1,0,Math.PI*2); ctx.fill(); ctx.stroke();
+    }
+    ctx.restore();
+  }
+}
+// glow under the ball
+function drawBotAura(f,S,time){
+  const L=f.def.look; if(!L || L.aura==='none') return;
+  const c=f.def.color;
+  if(L.aura==='glow'){ ctx.globalAlpha=0.22+0.08*Math.sin(time*4); ctx.fillStyle=c; ctx.beginPath(); ctx.arc(f.x,f.y,f.r*1.55,0,Math.PI*2); ctx.fill(); }
+  else if(L.aura==='pulse'){ const k=(time*0.9)%1; ctx.globalAlpha=0.6*(1-k); ctx.strokeStyle=c; ctx.lineWidth=3*S; ctx.beginPath(); ctx.arc(f.x,f.y,f.r*(1.05+0.8*k),0,Math.PI*2); ctx.stroke(); }
+  else if(L.aura==='orbs'){ for(let i=0;i<3;i++){ const a=time*2.4+i*Math.PI*2/3; ctx.globalAlpha=0.9; ctx.fillStyle=L.color2; ctx.strokeStyle='#1b1b1b'; ctx.lineWidth=1.5*S; ctx.beginPath(); ctx.arc(f.x+Math.cos(a)*(f.r+12*S),f.y+Math.sin(a)*(f.r+12*S),4*S,0,Math.PI*2); ctx.fill(); ctx.stroke(); } }
+  ctx.globalAlpha=1;
+}
+// trail particles behind a moving bot (push receives a particle object)
+function botTrail(f,S,dt,push){
+  const L=f.def.look; if(!L || L.trail==='none') return;
+  const sp=Math.hypot(f.vx,f.vy); if(sp<25*S) return;
+  f._trAcc=(f._trAcc||0)+dt*38; if(f._trAcc<1) return; f._trAcc-=1;
+  const nx=-f.vx/sp, ny=-f.vy/sp, bx=f.x+nx*f.r*0.9+rand(-4,4)*S, by=f.y+ny*f.r*0.9+rand(-4,4)*S;
+  const t=L.trail, p={x:bx,y:by,vx:nx*rand(10,40)+rand(-15,15),vy:ny*rand(10,40)+rand(-15,15),life:rand(0.35,0.6),t:0,r:rand(1.6,3)*S,nf:true};
+  if(t==='sparks'){ p.color=Math.random()<0.5?'#ffd23f':'#ffffff'; p.life=0.3; }
+  else if(t==='fire'){ p.color=['#ff5a1f','#ffb347','#ffd23f'][Math.floor(rand(0,3))]; p.vy-=40; p.r=rand(2.5,4.5)*S; }
+  else if(t==='smoke'){ p.color=Math.random()<0.5?'#8d8a94':'#b9b6bf'; p.r=rand(3.5,6)*S; p.life=0.8; p.vy-=15; }
+  else if(t==='bubbles'){ p.color=Math.random()<0.5?'#9ad9ff':'#e6f7ff'; p.r=rand(2.5,4.5)*S; p.vy-=25; p.life=0.9; }
+  else if(t==='rainbow'){ p.color=`hsl(${Math.floor((performance.now()/6)%360)},90%,60%)`; p.r=rand(3,4.5)*S; p.life=0.55; p.vx*=0.3; p.vy*=0.3; }
+  else if(t==='stars'){ p.color=L.color2; p.r=rand(1.8,3)*S; }
+  push(p);
+}
+// training dummy for the test arena
+const DUMMY_DEF={ id:'dummy', name:'DUMMY', color:'#d9b77e', light:'#f6e7c8', weapon:'—', hp:600, dmg:0, radius:28, moveMul:0,
+  weaponType:'melee', wLen:1, spin:0, hitCd:9, noUlti:true, dummy:true };
+function drawDummy(f,S){
+  const x=f.x, y=f.y, r=f.r;
+  ctx.strokeStyle='#b3262f'; ctx.lineWidth=r*0.14;
+  for(const k of [0.72,0.42]){ ctx.beginPath(); ctx.arc(x,y,r*k,0,Math.PI*2); ctx.stroke(); }
+  ctx.fillStyle='#b3262f'; ctx.beginPath(); ctx.arc(x,y,r*0.14,0,Math.PI*2); ctx.fill();
+}
+
+/* ---- new ability blocks ---- */
+function nearestFoeFrom(f,x,y,range,skip){
+  let best=null, bd=range;
+  for(const e of aliveFoes(f)){ if(e.airborne>0 || (skip&&skip.has(e))) continue; const d=dist(x,y,e.x,e.y); if(d<bd){ bd=d; best=e; } }
+  return best;
+}
+function runAction2(f,a,ne){
+  const S=game.scale;
+  switch(a.type){
+    case 'laser': {
+      const ang=a.angle!=null?a.angle:(ne?Math.atan2(ne.y-f.y,ne.x-f.x):f.wAngle), len=a.length*S;
+      const x1=f.x+Math.cos(ang)*f.r, y1=f.y+Math.sin(ang)*f.r, x2=f.x+Math.cos(ang)*(f.r+len), y2=f.y+Math.sin(ang)*(f.r+len);
+      addBeam(x1,y1,x2,y2,a.color,a.width*S*1.6,0.32); addBeam(x1,y1,x2,y2,'#ffffff',a.width*S*0.45,0.25);
+      for(const e of aliveFoes(f)){
+        if(distSeg(e.x,e.y,x1,y1,x2,y2)<e.r+a.width*S*0.5){
+          if(a.damage>0) applyDamage(e,f,a.damage,Math.cos(ang)*120*S,Math.sin(ang)*120*S);
+          if(a.slow>0) e.slow=Math.max(e.slow||0,a.slow); spark(e.x,e.y,a.color,8,180);
+        }
+      }
+      SFX.zap(); return true;
+    }
+    case 'mine': {
+      const L=(game.cMines||(game.cMines=[]));
+      for(let k=0;k<a.count;k++){
+        let x=f.x, y=f.y;
+        if(a.at==='nearest' && ne){ const ang=rand(0,Math.PI*2); x=ne.x+Math.cos(ang)*(ne.r+20*S)*(k?1:0.3); y=ne.y+Math.sin(ang)*(ne.r+20*S)*(k?1:0.3); }
+        else if(a.at==='random'){ const p=randFree(20*S,10*S); x=p.x; y=p.y; }
+        else { const ang=k*Math.PI*2/a.count+rand(-0.3,0.3); x=f.x+Math.cos(ang)*(k?f.r+18*S:0); y=f.y+Math.sin(ang)*(k?f.r+18*S:0); }
+        x=Math.max(10*S,Math.min(W-10*S,x)); y=Math.max(10*S,Math.min(H-10*S,y));
+        L.push({x,y,r:a.radius*S,dmg:a.damage,arm:a.arm,life:a.seconds,owner:f,color:a.color});
+      }
+      SFX.build(); return true;
+    }
+    case 'vortex': {
+      const cx=(a.at==='nearest'&&ne)?ne.x:f.x, cy=(a.at==='nearest'&&ne)?ne.y:f.y;
+      (game.cVort||(game.cVort=[])).push({x:cx,y:cy,r:a.radius*S,pull:a.pull,dps:a.dps,dur:a.seconds,t:0,owner:f,color:a.color,acc:new Map()});
+      SFX.blackhole(); return true;
+    }
+    case 'chain': {
+      const hit=new Set(); let cur={x:f.x,y:f.y};
+      for(let j=0;j<a.jumps;j++){
+        const e=nearestFoeFrom(f,cur.x,cur.y,a.range*S,hit); if(!e) break;
+        hit.add(e);
+        (game.cArcs||(game.cArcs=[])).push({x1:cur.x,y1:cur.y,x2:e.x,y2:e.y,t:0,dur:0.35,color:a.color});
+        if(a.damage>0) applyDamage(e,f,a.damage); if(a.stun>0) e.stun=Math.max(e.stun||0,a.stun);
+        spark(e.x,e.y,a.color,8,200); cur=e;
+      }
+      SFX.zap(); return true;
+    }
+    case 'orbit': {
+      f.cOrbit={count:a.count,damage:a.damage,r:a.radius*S,until:game.time+a.seconds,speed:a.speed,color:a.color,hitAt:new Map()};
+      SFX.special(); return true;
+    }
+  }
+  return false;
+}
+function updateBotLab2(alive,dt){
+  const g=game, S=g.scale;
+  if(g.cMines){
+    for(const m of g.cMines){
+      m.life-=dt; if(m.arm>0){ m.arm-=dt; continue; }
+      if(m.owner.dead){ m.life=0; continue; }
+      for(const e of alive){
+        if(e===m.owner||allied(m.owner,e)||e.airborne>0) continue;
+        if(dist(m.x,m.y,e.x,e.y)<e.r+9*S){ m.boom=true; break; }
+      }
+      if(m.boom){
+        m.life=0; addRing(m.x,m.y,m.color,m.r,6*S,0.4); addRing(m.x,m.y,'#ffffff',m.r*0.6,3*S,0.3); spark(m.x,m.y,m.color,14,240);
+        for(const e of aliveFoes(m.owner)){ const d=dist(m.x,m.y,e.x,e.y); if(d<m.r+e.r) applyDamage(e,m.owner,m.dmg,(e.x-m.x)/Math.max(1,d)*260*S,(e.y-m.y)/Math.max(1,d)*260*S); }
+        g.shake=Math.max(g.shake,7); SFX.heavy();
+      }
+    }
+    g.cMines=g.cMines.filter(m=>m.life>0);
+  }
+  if(g.cVort){
+    for(const v of g.cVort){
+      v.t+=dt;
+      for(const e of alive){
+        if(e===v.owner||allied(v.owner,e)||e.airborne>0) continue;
+        const d=dist(v.x,v.y,e.x,e.y); if(d>v.r+e.r) continue;
+        const k=(e.def.boss?0.25:1)*v.pull*S*dt*(1-d/(v.r+e.r)*0.5);
+        e.vx+=(v.x-e.x)/Math.max(1,d)*k*3; e.vy+=(v.y-e.y)/Math.max(1,d)*k*3;
+        if(v.dps>0){ const acc=(v.acc.get(e)||0)+v.dps*dt; if(acc>=1){ const n=Math.floor(acc); v.acc.set(e,acc-n); applyDamage(e,v.owner,n); } else v.acc.set(e,acc); }
+      }
+    }
+    g.cVort=g.cVort.filter(v=>v.t<v.dur);
+  }
+  if(g.cArcs){ for(const c of g.cArcs) c.t+=dt; g.cArcs=g.cArcs.filter(c=>c.t<c.dur); }
+  for(const f of alive){
+    if(f.cOrbit){
+      const o=f.cOrbit;
+      if(g.time>=o.until){ f.cOrbit=null; }
+      else for(let k=0;k<o.count;k++){
+        const a=g.time*o.speed+k*Math.PI*2/o.count, bx=f.x+Math.cos(a)*(f.r+o.r*0.6), by=f.y+Math.sin(a)*(f.r+o.r*0.6);
+        for(const e of alive){
+          if(e===f||allied(f,e)||e.airborne>0) continue;
+          if(dist(bx,by,e.x,e.y)<e.r+7*S && g.time-(o.hitAt.get(e)??-9)>=0.5){ o.hitAt.set(e,g.time); if(o.damage>0) applyDamage(e,f,o.damage); spark(bx,by,o.color,5,140); }
+        }
+      }
+    }
+    if(f.def.dummy){ f.rooted=1; f.vx=0; f.vy=0; f.super=0; f.power=0; }
+    if(f.def.bot){
+      botTrail(f,S,dt,p=>g.particles.push(p));
+      if(f.def.passive==='custom' && !f.lowFired && f.hp<f.maxHp*0.3){ f.lowFired=true; BotBrains.event(f,'low',null); }
+    }
+    if(f.tStats){
+      if(f._lastHp!==undefined){ const h=f.hp-(f._lastHp-(f._tkf||0)); if(h>0.01) f.tStats.healed+=h; }
+      f._lastHp=f.hp; f._tkf=0;
+    }
+  }
+}
+// drawn under the fighters
+function drawBotLab2Floor(g,S){
+  for(const f of g.fighters) if(!f.dead && f.def.bot) drawBotAura(f,S,g.time);
+  for(const m of (g.cMines||[])){
+    const armed=m.arm<=0, blink=armed?(0.5+0.5*Math.sin(g.time*12)):0.3;
+    ctx.globalAlpha=0.18; ctx.fillStyle=m.color; ctx.beginPath(); ctx.arc(m.x,m.y,m.r,0,Math.PI*2); ctx.fill();
+    ctx.globalAlpha=1; ctx.fillStyle='#2b2f36'; ctx.strokeStyle='#1b1b1b'; ctx.lineWidth=2*S;
+    ctx.beginPath(); ctx.arc(m.x,m.y,8*S,0,Math.PI*2); ctx.fill(); ctx.stroke();
+    ctx.globalAlpha=blink; ctx.fillStyle=m.color; ctx.beginPath(); ctx.arc(m.x,m.y,3.5*S,0,Math.PI*2); ctx.fill(); ctx.globalAlpha=1;
+  }
+  for(const v of (g.cVort||[])){
+    const a=Math.min(1,v.t*4,(v.dur-v.t)*3);
+    ctx.globalAlpha=0.16*a; ctx.fillStyle=v.color; ctx.beginPath(); ctx.arc(v.x,v.y,v.r,0,Math.PI*2); ctx.fill();
+    ctx.globalAlpha=0.7*a; ctx.strokeStyle=v.color; ctx.lineWidth=2.5*S;
+    for(let i=0;i<4;i++){ ctx.beginPath(); for(let s=0;s<=20;s++){ const u=s/20, ang=i*Math.PI/2+u*3.2-g.time*4, rr=v.r*(1-u); const px=v.x+Math.cos(ang)*rr, py=v.y+Math.sin(ang)*rr; if(s) ctx.lineTo(px,py); else ctx.moveTo(px,py); } ctx.stroke(); }
+  }
+  ctx.globalAlpha=1;
+}
+// drawn over the fighters: orbit blades, chain lightning, debug view
+function drawBotLab2Over(g,S){
+  for(const f of g.fighters){
+    if(f.dead || !f.cOrbit) continue; const o=f.cOrbit;
+    for(let k=0;k<o.count;k++){
+      const a=g.time*o.speed+k*Math.PI*2/o.count, bx=f.x+Math.cos(a)*(f.r+o.r*0.6), by=f.y+Math.sin(a)*(f.r+o.r*0.6);
+      ctx.save(); ctx.translate(bx,by); ctx.rotate(a*3);
+      ctx.fillStyle=o.color; ctx.strokeStyle='#1b1b1b'; ctx.lineWidth=1.6*S;
+      ctx.beginPath(); for(let i=0;i<4;i++){ const aa=i*Math.PI/2; ctx.lineTo(Math.cos(aa)*8*S,Math.sin(aa)*8*S); ctx.lineTo(Math.cos(aa+Math.PI/4)*3*S,Math.sin(aa+Math.PI/4)*3*S); } ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.restore();
+    }
+  }
+  for(const c of (g.cArcs||[])){ ctx.globalAlpha=1-c.t/c.dur; zapLine(c.x1,c.y1,c.x2,c.y2,c.color,3*S,7*S); zapLine(c.x1,c.y1,c.x2,c.y2,'#ffffff',1.2*S,5*S); }
+  ctx.globalAlpha=1;
+  if(g.blTest && BotLab.debug) drawBotDebug(g,S);
+}
+function drawBotDebug(g,S){
+  for(const b of BotBrains.list){
+    const f=b.f; if(f.dead) continue;
+    const d=f.brainAct;
+    ctx.save(); ctx.lineCap='round';
+    if(d && d.move!=null){
+      const a=typeof d.move==='number'?d.move:Math.atan2(d.move.y-f.y,d.move.x-f.x), L=f.r+50*S;
+      ctx.strokeStyle='#00b3ff'; ctx.lineWidth=3*S; ctx.beginPath(); ctx.moveTo(f.x,f.y); ctx.lineTo(f.x+Math.cos(a)*L,f.y+Math.sin(a)*L); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(f.x+Math.cos(a)*L,f.y+Math.sin(a)*L); ctx.lineTo(f.x+Math.cos(a-2.6)*12*S+Math.cos(a)*L,f.y+Math.sin(a-2.6)*12*S+Math.sin(a)*L);
+      ctx.moveTo(f.x+Math.cos(a)*L,f.y+Math.sin(a)*L); ctx.lineTo(f.x+Math.cos(a+2.6)*12*S+Math.cos(a)*L,f.y+Math.sin(a+2.6)*12*S+Math.sin(a)*L); ctx.stroke();
+      if(typeof d.move==='object'){ ctx.strokeStyle='#00b3ff'; ctx.setLineDash([5*S,4*S]); ctx.beginPath(); ctx.arc(d.move.x,d.move.y,8*S,0,Math.PI*2); ctx.stroke(); ctx.setLineDash([]); }
+    }
+    const ne=nearestFoe(f,false);
+    if(ne){ ctx.strokeStyle='rgba(232,74,95,0.7)'; ctx.setLineDash([6*S,5*S]); ctx.lineWidth=1.8*S; ctx.beginPath(); ctx.moveTo(f.x,f.y); ctx.lineTo(ne.x,ne.y); ctx.stroke(); ctx.setLineDash([]); }
+    // reach circle
+    ctx.strokeStyle='rgba(27,27,27,0.25)'; ctx.lineWidth=1.2*S; ctx.beginPath(); ctx.arc(f.x,f.y,f.r+(f.wLenNow||0)*S,0,Math.PI*2); ctx.stroke();
+    ctx.restore();
+    // text panel
+    const lines=[`${f.def.name}  ·  think ${b.rate||0}/s  ·  ${b.lat||0} ms`, 'move: '+(d&&d.move!=null?(typeof d.move==='number'?d.move.toFixed(2)+' rad':`{x:${Math.round(d.move.x)}, y:${Math.round(d.move.y)}}`):'—')+'   ulti: '+(d?String(d.ulti):'—')+'   super: '+(d?String(d.super):'—')];
+    for(const l of (b.logs||[]).slice(-5)) lines.push('> '+l);
+    if(b.dead) lines.push('⚠ '+(BotLab.lastError||'stopped'));
+    const fs=Math.max(10,Math.round(10.5*S)), pad=6*S, w=Math.min(W-16, 330*S), h=lines.length*fs*1.35+pad*2;
+    ctx.globalAlpha=0.82; ctx.fillStyle='#14121a'; ctx.fillRect(8,8,w,h); ctx.globalAlpha=1;
+    ctx.font=`600 ${fs}px ui-monospace,Menlo,Consolas,monospace`; ctx.textAlign='left'; ctx.textBaseline='top';
+    lines.forEach((l,i)=>{ ctx.fillStyle=i===0?'#ffd23f':(l.startsWith('>')?'#9be7a5':(l.startsWith('⚠')?'#ff8a80':'#e6e3ee')); ctx.fillText(l.slice(0,58),8+pad,8+pad+i*fs*1.35); });
+    ctx.textBaseline='alphabetic';
+    break;   // one panel (the bot under test)
+  }
+}
+
 /* ---- Bot Lab screen ---- */
 const BotLab={view:'list', draft:null, editIdx:-1, importOpen:false, exportText:'', delArm:false, codeMsg:'', codeOk:null, lastError:'', costs:{ulti:null,sup:null}, checkedCode:null};
 // Validates custom abilities (runs the code once), stores their costs on the draft, then calls next()
 function blValidate(next){
-  const d=BotLab.draft, needs=d.ulti==='custom'||d.sup==='custom';
+  const d=BotLab.draft, needs=d.ulti==='custom'||d.sup==='custom'||d.passive==='custom';
   if(!needs){ next(); return; }
   const m=$('bl-saveMsg'); if(m){ m.textContent=BT('checking'); m.className='bl-msg'; }
   checkBotCode(d.code,(ok,msg,r)=>{
     BotLab.codeOk=ok; BotLab.codeMsg=ok?msg:msg;
-    if(ok){ BotLab.costs={ulti:r.ultiCost, sup:r.supCost}; BotLab.checkedCode=d.code; }
+    if(ok){ BotLab.costs={ulti:r.ultiCost, sup:r.supCost, ev:r.evCost}; BotLab.checkedCode=d.code; }
+    BotLab.errLine=(!ok && r && r.line)||0;
     let err='';
     if(!ok) err=msg;
+    else if(d.passive==='custom' && !Object.values(r.has.ev||{}).some(Boolean)) err=BT('evNone');
+    else if(d.passive==='custom' && Object.keys(r.evCost||{}).some(k=>r.evCost[k]>ABIL_BUDGET[k])){ const k=Object.keys(r.evCost).find(k=>r.evCost[k]>ABIL_BUDGET[k]); err=BT('over')(EV_FN[k],r.evCost[k],ABIL_BUDGET[k]); }
     else if(d.ulti==='custom' && !r.has.ulti) err=BT('missU');
     else if(d.sup==='custom' && !r.has.sup) err=BT('missS');
     else if(d.ulti==='custom' && r.ultiCost>ABIL_BUDGET.ulti) err=BT('over')(d.ultiName||'Ulti',r.ultiCost,ABIL_BUDGET.ulti);
@@ -7457,6 +7883,465 @@ function blValidate(next){
     next();
   });
 }
+
+/* ---- Bot Lab 2: strings ---- */
+Object.assign(BL.en.faces,{shades:'Shades',cat:'Cat',skull:'Skull',sleepy:'Sleepy'});
+Object.assign(BL.tr.faces,{shades:'Gözlüklü',cat:'Kedi',skull:'Kafatası',sleepy:'Uykulu'});
+BL.en.passives.custom=['✏️ Custom (code events)','No ready-made passive: your onHit / onHurt / onKill / onLowHp code runs instead.'];
+BL.tr.passives.custom=['✏️ Özel (kod olayları)','Hazır pasif yok: yerine onHit / onHurt / onKill / onLowHp kodun çalışır.'];
+Object.assign(BL.en,{
+  tabBuild:'⚙️ Build', tabLook:'🎨 Look', tabCode:'💻 Code', tabTest:'🧪 Test',
+  pattern:'Pattern', color2:'Pattern colour', hat:'Hat', hatColor:'Hat colour', trail:'Trail', aura:'Aura', weaponColor:'Weapon colour', bulletColor:'Shot colour',
+  preview:'Live preview', examples:'Examples', useEx:'Use this code', undo:'Undo', insert:'Insert', tutorial:'📘 Tutorial', step:(i,n)=>`Step ${i} of ${n}`,
+  prev:'← Back', next:'Next →', tryIt:'Put this in my code', line:(n)=>`Line ${n}: `, evCost:(k,c,b)=>`${k}: ${c}/${b} points`,
+  evNone:'Your passive is Custom: write at least one of onHit, onHurt, onKill, onLowHp.',
+  customP:'Write onHit / onHurt / onKill / onLowHp in the Code tab. Budgets per firing: onHit 10 (every 2s at most), onHurt 10 (2.5s), onKill 30, onLowHp 60 (once, below 30% HP).',
+  opp:'Opponent', dummy:'🎯 Training dummy (30s, stands still)', debug:'Show debug view (move arrow, target, log)', speed:'Speed',
+  runTest:'▶ Start test', report:'📊 Test report', toEditor:'← Back to editor', again:'↻ Run again',
+  rWin:'WIN', rLoss:'LOSS', rDraw:'DRAW', rDummy:'Dummy test', rDur:'Duration', rDealt:'Damage dealt', rTaken:'Damage taken', rDps:'Damage per second',
+  rHits:'Hits landed', rUlti:'Ultis used', rSup:'Supers used', rHeal:'Healing', rEv:'Code events fired', rThink:'think() per second', rLat:'Brain reply time',
+  rTimeline:'Damage dealt each second', tips:'Tips',
+  tipNoUlti:'The ulti was never used. If think() returns ulti:false, check when it becomes true.',
+  tipTaken:'You took more damage than you dealt. Try keeping distance or dodging bullets (world.bullets).',
+  tipSlow:'Your brain replies slowly. Keep think() short: no big loops.', tipErr:'The code stopped with an error: ', tipGood:'Strong run. Try a tougher opponent next.',
+  tipNoHits:'No hits landed. Check that move points toward enemies[0] when you want to fight.',
+  tipLowDps:'Low damage per second. Stay on your target (move toward enemies[0]) and fire the ulti when it is close.',
+  apiHelp2:`<p><b>Hooks you can write</b> (all optional):</p>
+<ul><li><code>think(me, enemies, world, memory)</code>: ~30×/s, returns <code>{move, ulti, super, say}</code></li>
+<li><code>onUlti(me, enemies, act, world)</code> · <code>onSuper(...)</code>: custom abilities (budget 100 / 200)</li>
+<li><code>onHit(me, target, act, world)</code> · <code>onHurt(me, attacker, act, world)</code> · <code>onKill(me, victim, act, world)</code> · <code>onLowHp(me, enemies, act, world)</code>: only with the Custom passive</li>
+<li><code>log(...)</code> or <code>console.log(...)</code>: prints to the debug view in the Test tab</li></ul>
+<p><b>me</b>: x, y, vx, vy, r, hp, maxHp, ulti, super, ranged, reach, stunned, slowed, shielded, lastHurt (seconds since you were hit), lastHit (seconds since you hit).<br>
+<b>enemies</b> (nearest first): name, x, y, vx, vy, r, hp, maxHp, dist, angle, ranged, minion, boss, stunned, slowed.<br>
+<b>world</b>: arena {w, h}, allies, bullets (incoming, with dist), obstacles {pillars, walls}, mines (yours), time.<br>
+<b>memory</b>: keeps values between calls.</p>
+<p><b>Blocks</b> on <code>act</code> (each costs points):</p>
+<ul><li><code>act.projectile({angle | toward:'nearest', damage 0-12, speed, size, pierce, homing, slow, stun, color})</code></li>
+<li><code>act.laser({angle | toward, length 80-500, width 6-30, damage 0-12, slow, color})</code>: hits everything on the line</li>
+<li><code>act.chain({damage 0-10, jumps 1-5, range 80-300, stun 0-0.5, color})</code>: lightning that jumps between enemies</li>
+<li><code>act.mine({at:'self'|'nearest'|'random', count 1-3, damage 0-12, radius 30-120, arm 0.3-2, seconds 3-15})</code></li>
+<li><code>act.vortex({at:'self'|'nearest', radius 60-200, pull 50-400, seconds 1-4, dps 0-3})</code>: pulls enemies in</li>
+<li><code>act.orbit({count 1-6, damage 0-6, radius 30-90, seconds 2-10, speed 1-6})</code>: blades spin around you</li>
+<li><code>act.shockwave({at, radius 30-260, damage, knockback, stun, slow})</code> · <code>act.dash({angle | toward, distance, damage, stun})</code> · <code>act.teleport({to})</code></li>
+<li><code>act.heal(n)</code> · <code>act.shield(seconds)</code> · <code>act.buff({speed, damage, seconds})</code> · <code>act.summon({count, hp, damage, seconds})</code> · <code>act.zone({at, radius, dps, slow, seconds})</code></li>
+<li><code>act.after(seconds, () => { ... })</code> · <code>act.say(text)</code></li></ul>`
+});
+Object.assign(BL.tr,{
+  tabBuild:'⚙️ Yapı', tabLook:'🎨 Görünüm', tabCode:'💻 Kod', tabTest:'🧪 Test',
+  pattern:'Desen', color2:'Desen rengi', hat:'Şapka', hatColor:'Şapka rengi', trail:'İz', aura:'Aura', weaponColor:'Silah rengi', bulletColor:'Mermi rengi',
+  preview:'Canlı önizleme', examples:'Örnekler', useEx:'Bu kodu kullan', undo:'Geri al', insert:'Ekle', tutorial:'📘 Öğretici', step:(i,n)=>`Adım ${i} / ${n}`,
+  prev:'← Geri', next:'İleri →', tryIt:'Bunu koduma ekle', line:(n)=>`Satır ${n}: `, evCost:(k,c,b)=>`${k}: ${c}/${b} puan`,
+  evNone:'Pasifin Özel: onHit, onHurt, onKill, onLowHp fonksiyonlarından en az birini yaz.',
+  customP:'Kod sekmesinde onHit / onHurt / onKill / onLowHp yaz. Her çalışmada bütçe: onHit 10 (en sık 2 sn de bir), onHurt 10 (2.5 sn), onKill 30, onLowHp 60 (bir kez, can yüzde 30 altına inince).',
+  opp:'Rakip', dummy:'🎯 Antrenman kuklası (30 sn, hareket etmez)', debug:'Hata ayıklama görünümü (hareket oku, hedef, log)', speed:'Hız',
+  runTest:'▶ Testi başlat', report:'📊 Test raporu', toEditor:'← Editöre dön', again:'↻ Tekrar dene',
+  rWin:'KAZANDI', rLoss:'KAYBETTİ', rDraw:'BERABERE', rDummy:'Kukla testi', rDur:'Süre', rDealt:'Verilen hasar', rTaken:'Alınan hasar', rDps:'Saniye başına hasar',
+  rHits:'İsabet', rUlti:'Kullanılan ulti', rSup:'Kullanılan süper', rHeal:'İyileşme', rEv:'Çalışan kod olayı', rThink:'Saniyede think()', rLat:'Beyin cevap süresi',
+  rTimeline:'Her saniye verilen hasar', tips:'İpuçları',
+  tipNoUlti:'Ulti hiç kullanılmadı. think() ulti:false döndürüyorsa ne zaman true olduğuna bak.',
+  tipTaken:'Verdiğinden fazla hasar aldın. Mesafeni korumayı ya da mermilerden kaçmayı dene (world.bullets).',
+  tipSlow:'Beynin yavaş cevap veriyor. think() kısa olsun: büyük döngüler kullanma.', tipErr:'Kod bir hatayla durdu: ', tipGood:'Güçlü bir sonuç. Sıradaki testte daha zor bir rakip dene.',
+  tipNoHits:'Hiç isabet yok. Savaşmak istediğinde move un enemies[0] a doğru baktığından emin ol.',
+  tipLowDps:'Saniye başına hasarın düşük. Hedefinin üstünde kal (enemies[0] a doğru hareket et) ve ultiyi yakındayken kullan.',
+  apiHelp2:`<p><b>Yazabileceğin fonksiyonlar</b> (hepsi isteğe bağlı):</p>
+<ul><li><code>think(me, enemies, world, memory)</code>: saniyede ~30 kez, <code>{move, ulti, super, say}</code> döndürür</li>
+<li><code>onUlti(me, enemies, act, world)</code> · <code>onSuper(...)</code>: özel yetenekler (bütçe 100 / 200)</li>
+<li><code>onHit(me, target, act, world)</code> · <code>onHurt(me, attacker, act, world)</code> · <code>onKill(me, victim, act, world)</code> · <code>onLowHp(me, enemies, act, world)</code>: sadece Özel pasifle</li>
+<li><code>log(...)</code> ya da <code>console.log(...)</code>: Test sekmesindeki hata ayıklama görünümüne yazar</li></ul>
+<p><b>me</b>: x, y, vx, vy, r, hp, maxHp, ulti, super, ranged, reach, stunned, slowed, shielded, lastHurt (vurulalı kaç saniye oldu), lastHit (vuralı kaç saniye oldu).<br>
+<b>enemies</b> (en yakından): name, x, y, vx, vy, r, hp, maxHp, dist, angle, ranged, minion, boss, stunned, slowed.<br>
+<b>world</b>: arena {w, h}, allies, bullets (gelen mermiler, dist ile), obstacles {pillars, walls}, mines (senin mayınların), time.<br>
+<b>memory</b>: çağrılar arasında değerleri saklar.</p>
+<p><b>Yapı taşları</b>, <code>act</code> üzerinden (her biri puan tutar):</p>
+<ul><li><code>act.projectile({angle | toward:'nearest', damage 0-12, speed, size, pierce, homing, slow, stun, color})</code> mermi</li>
+<li><code>act.laser({angle | toward, length 80-500, width 6-30, damage 0-12, slow, color})</code> lazer: hattaki herkese vurur</li>
+<li><code>act.chain({damage 0-10, jumps 1-5, range 80-300, stun 0-0.5, color})</code> rakipler arasında sıçrayan yıldırım</li>
+<li><code>act.mine({at:'self'|'nearest'|'random', count 1-3, damage 0-12, radius 30-120, arm 0.3-2, seconds 3-15})</code> mayın</li>
+<li><code>act.vortex({at:'self'|'nearest', radius 60-200, pull 50-400, seconds 1-4, dps 0-3})</code> girdap: rakipleri içine çeker</li>
+<li><code>act.orbit({count 1-6, damage 0-6, radius 30-90, seconds 2-10, speed 1-6})</code> etrafında dönen bıçaklar</li>
+<li><code>act.shockwave({at, radius 30-260, damage, knockback, stun, slow})</code> · <code>act.dash({angle | toward, distance, damage, stun})</code> · <code>act.teleport({to})</code></li>
+<li><code>act.heal(n)</code> · <code>act.shield(saniye)</code> · <code>act.buff({speed, damage, seconds})</code> · <code>act.summon({count, hp, damage, seconds})</code> · <code>act.zone({at, radius, dps, slow, seconds})</code></li>
+<li><code>act.after(saniye, () => { ... })</code> · <code>act.say(metin)</code></li></ul>`
+});
+BL.en.apiHelp=BL.en.apiHelp2; BL.tr.apiHelp=BL.tr.apiHelp2;
+
+/* ---- examples ---- */
+const BL_EXAMPLES=[
+ {id:'chaser', en:['Hunter','Goes for the weakest enemy nearby and dodges close bullets.'], tr:['Avcı','Yakındaki en zayıf rakibe gider, yakın mermilerden kaçar.'], code:
+`// Hunter: pick the weakest enemy within 300px, otherwise the nearest
+function think(me, enemies, world, memory) {
+  if (!enemies.length) return {};
+  const close = enemies.filter(e => e.dist < 300);
+  const target = (close.length ? close : enemies)
+    .slice().sort((a, b) => a.hp - b.hp)[0];
+  let move = target.angle;
+  const b = world.bullets[0];
+  if (b && b.dist < 60) move = Math.atan2(b.vy, b.vx) + Math.PI / 2; // sidestep
+  return { move, ulti: target.dist < 200, say: target.hp < 15 ? 'Finish!' : '' };
+}`},
+ {id:'kiter', en:['Sniper','For pistols and staffs: keeps 220px away and circles the target.'], tr:['Keskin nişancı','Tabanca ve asa için: 220px mesafede kalır, hedefin etrafında döner.'], code:
+`// Sniper: stay at range and strafe around the target
+function think(me, enemies, world, memory) {
+  const t = enemies[0];
+  if (!t) return {};
+  memory.side = memory.side || 1;
+  if (Math.random() < 0.01) memory.side *= -1;      // change direction now and then
+  let move;
+  if (t.dist < 180) move = t.angle + Math.PI;          // too close: back off
+  else if (t.dist > 260) move = t.angle;               // too far: close in
+  else move = t.angle + memory.side * Math.PI / 2;     // just right: circle
+  return { move };
+}`},
+ {id:'dodger', en:['Dodger','Reads every incoming bullet and steps out of its path.'], tr:['Kaçak','Gelen her mermiyi okur ve yolundan çekilir.'], code:
+`// Dodger: step sideways out of the closest bullet's path
+function think(me, enemies, world, memory) {
+  const t = enemies[0];
+  for (const b of world.bullets) {
+    if (b.dist > 120) break;
+    const heading = Math.atan2(b.vy, b.vx);
+    const toMe = Math.atan2(me.y - b.y, me.x - b.x);
+    let diff = toMe - heading;
+    while (diff > Math.PI) diff -= 2 * Math.PI;
+    while (diff < -Math.PI) diff += 2 * Math.PI;
+    if (Math.abs(diff) < 0.6)                          // it is coming at me
+      return { move: heading + (diff > 0 ? 1 : -1) * Math.PI / 2, say: 'Nope!' };
+  }
+  return { move: t ? t.angle : null };
+}`},
+ {id:'smart', en:['Smart skills','Saves the ulti for close range and the super for a low enemy.'], tr:['Akıllı yetenek','Ultiyi yakın mesafeye, süperi rakibin canı azalınca kullanır.'], code:
+`// Smart skills: use the right skill at the right moment
+function think(me, enemies, world, memory) {
+  const t = enemies[0];
+  if (!t) return {};
+  const lowEnemy = t.hp < t.maxHp * 0.4;
+  const inDanger = me.hp < me.maxHp * 0.3;
+  return {
+    move: inDanger && me.lastHurt < 1 ? t.angle + Math.PI : t.angle,
+    ulti: t.dist < 180,
+    super: lowEnemy || inDanger,
+    say: inDanger ? 'Retreat!' : ''
+  };
+}`},
+ {id:'storm', en:['Storm ulti + super','A laser and chain lightning ulti, and a super with mines and a vortex. Set Ulti and Super to Custom.'], tr:['Fırtına ulti + süper','Lazer ve zincir yıldırım ultisi, mayın ve girdaplı süper. Ulti ve Süper i Özel yap.'], code:
+`function think(me, enemies, world, memory) {
+  const t = enemies[0];
+  return { move: t ? t.angle : null, ulti: t && t.dist < 260 };
+}
+
+// Ulti (budget 100): a laser, then lightning that jumps 3 times
+function onUlti(me, enemies, act, world) {
+  act.laser({ toward: 'nearest', length: 320, width: 14, damage: 7, color: '#00e5ff' });
+  act.after(0.4, () => act.chain({ damage: 4, jumps: 3, range: 200, color: '#ffe066' }));
+}
+
+// Super (budget 200): pull them in, then mines everywhere
+function onSuper(me, enemies, act, world) {
+  act.vortex({ at: 'nearest', radius: 150, pull: 220, seconds: 2 });
+  act.mine({ at: 'nearest', count: 3, damage: 7, radius: 70, arm: 0.5 });
+  act.after(2, () => act.shockwave({ at: 'self', radius: 120, damage: 5 }));
+}`},
+ {id:'events', en:['Custom passive','Code events instead of a ready-made passive. Set Passive to Custom.'], tr:['Özel pasif','Hazır pasif yerine kod olayları. Pasif i Özel yap.'], code:
+`function think(me, enemies, world, memory) {
+  const t = enemies[0];
+  return { move: t ? t.angle : null };
+}
+
+// every hit (at most every 2s, budget 10): a small spark at the nearest enemy
+function onHit(me, target, act, world) {
+  act.projectile({ toward: 'nearest', damage: 2, color: '#ffd23f' });
+}
+
+// when hit (at most every 2.5s, budget 10): a short shield
+function onHurt(me, attacker, act, world) {
+  if (me.hp < me.maxHp * 0.6) act.shield(0.8);
+}
+
+// once, below 30% HP (budget 60): heal and spin blades
+function onLowHp(me, enemies, act, world) {
+  act.say('Not yet!');
+  act.heal(12);
+  act.orbit({ count: 3, damage: 2, radius: 50, seconds: 5 });
+}`},
+ {id:'debug', en:['Debug with log()','Prints what the bot sees. Open the Test tab with the debug view on.'], tr:['log() ile hata ayıklama','Botun ne gördüğünü yazdırır. Test sekmesinde hata ayıklama görünümünü aç.'], code:
+`function think(me, enemies, world, memory) {
+  const t = enemies[0];
+  memory.n = (memory.n || 0) + 1;
+  if (memory.n % 30 === 0 && t)      // about once a second
+    log('target', t.name, 'dist', t.dist, 'my hp', me.hp);
+  return { move: t ? t.angle : null };
+}`}
+];
+const BL_TUT={
+ en:[
+  ['1. think() is your brain','Your bot calls think(me, enemies, world, memory) about 30 times a second. Whatever it returns steers the bot. The smallest useful brain just runs at the nearest enemy.',
+   `function think(me, enemies, world, memory) {\n  const t = enemies[0];\n  return { move: t ? t.angle : null };\n}`],
+  ['2. Reading the battlefield','enemies is sorted nearest first. Each enemy has hp, dist (distance) and angle (direction from you). me tells you your own hp and position. Try running away when you are low on health.',
+   `function think(me, enemies, world, memory) {\n  const t = enemies[0];\n  if (!t) return {};\n  const scared = me.hp < me.maxHp * 0.3;\n  return { move: scared ? t.angle + Math.PI : t.angle };\n}`],
+  ['3. Dodging','world.bullets lists shots flying at you, nearest first. Moving at right angles to a bullet (its direction + 90°) is the fastest way out of its path.',
+   `  const b = world.bullets[0];\n  if (b && b.dist < 70) return { move: Math.atan2(b.vy, b.vx) + Math.PI / 2 };`],
+  ['4. Timing your skills','Return ulti: false to hold your ulti until it can hit, and super: false to save the super. They fire automatically when true and charged.',
+   `  return { move: t.angle, ulti: t.dist < 200, super: t.hp < 30 };`],
+  ['5. Your own abilities','Set Ulti or Super to Custom in the Build tab and write onUlti / onSuper. Combine blocks on act: laser, chain, mine, vortex, orbit, projectile, shockwave... Every block costs points; cheaper abilities charge faster.',
+   `function onUlti(me, enemies, act, world) {\n  act.laser({ toward: 'nearest', length: 300, damage: 6 });\n  act.after(0.5, () => act.chain({ damage: 3, jumps: 3 }));\n}`],
+  ['6. Events: your own passive','Choose the Custom passive and react to what happens: onHit when you land a hit, onHurt when you get hit, onKill, and onLowHp once below 30% health.',
+   `function onHurt(me, attacker, act, world) {\n  act.shield(0.8);\n}`],
+  ['7. Test and debug','Open the Test tab, turn on the debug view and fight the dummy. You will see where your bot wants to go, its target and every log() line. After the test a report shows your damage, DPS and tips.',
+   `  log('hp', me.hp, 'target', enemies[0] && enemies[0].name);`]
+ ],
+ tr:[
+  ['1. think() botunun beyni','Botun think(me, enemies, world, memory) fonksiyonunu saniyede yaklaşık 30 kez çağırır. Döndürdüğü şey botu yönlendirir. İşe yarayan en küçük beyin en yakın rakibe koşar.',
+   `function think(me, enemies, world, memory) {\n  const t = enemies[0];\n  return { move: t ? t.angle : null };\n}`],
+  ['2. Savaş alanını okumak','enemies en yakından uzağa sıralıdır. Her rakipte hp, dist (mesafe) ve angle (senden yönü) var. me kendi canını ve yerini söyler. Canın azalınca kaçmayı dene.',
+   `function think(me, enemies, world, memory) {\n  const t = enemies[0];\n  if (!t) return {};\n  const scared = me.hp < me.maxHp * 0.3;\n  return { move: scared ? t.angle + Math.PI : t.angle };\n}`],
+  ['3. Kaçmak','world.bullets sana gelen mermileri en yakından listeler. Merminin yönüne dik hareket etmek (yönü + 90°) yolundan çıkmanın en hızlı yoludur.',
+   `  const b = world.bullets[0];\n  if (b && b.dist < 70) return { move: Math.atan2(b.vy, b.vx) + Math.PI / 2 };`],
+  ['4. Yetenek zamanlaması','ulti: false döndürürsen ultini vurabileceği ana kadar bekletirsin, super: false ile süperi saklarsın. true ve dolu olduklarında kendiliğinden çalışırlar.',
+   `  return { move: t.angle, ulti: t.dist < 200, super: t.hp < 30 };`],
+  ['5. Kendi yeteneklerin','Yapı sekmesinde Ulti ya da Süper i Özel yap ve onUlti / onSuper yaz. act üzerindeki yapı taşlarını birleştir: laser, chain, mine, vortex, orbit, projectile, shockwave... Her taş puan tutar; ucuz yetenekler daha hızlı dolar.',
+   `function onUlti(me, enemies, act, world) {\n  act.laser({ toward: 'nearest', length: 300, damage: 6 });\n  act.after(0.5, () => act.chain({ damage: 3, jumps: 3 }));\n}`],
+  ['6. Olaylar: kendi pasifin','Özel pasifi seç ve olanlara tepki ver: vurduğunda onHit, vurulduğunda onHurt, onKill ve canın yüzde 30 altına inince bir kez onLowHp.',
+   `function onHurt(me, attacker, act, world) {\n  act.shield(0.8);\n}`],
+  ['7. Test ve hata ayıklama','Test sekmesini aç, hata ayıklama görünümünü aç ve kuklaya karşı dövüş. Botunun nereye gitmek istediğini, hedefini ve her log() satırını görürsün. Testten sonra rapor hasarını, DPS ini ve ipuçlarını gösterir.',
+   `  log('hp', me.hp, 'target', enemies[0] && enemies[0].name);`]
+ ]
+};
+const BL_SNIPS=[
+  ['think','function think(me, enemies, world, memory) {\n  const t = enemies[0];\n  return { move: t ? t.angle : null };\n}\n'],
+  ['onUlti','function onUlti(me, enemies, act, world) {\n  \n}\n'], ['onSuper','function onSuper(me, enemies, act, world) {\n  \n}\n'],
+  ['onHit','function onHit(me, target, act, world) {\n  \n}\n'], ['onHurt','function onHurt(me, attacker, act, world) {\n  \n}\n'],
+  ['onKill','function onKill(me, victim, act, world) {\n  \n}\n'], ['onLowHp','function onLowHp(me, enemies, act, world) {\n  \n}\n'],
+  ['laser',"act.laser({ toward: 'nearest', length: 300, width: 12, damage: 6 });"], ['chain',"act.chain({ damage: 4, jumps: 3, range: 200 });"],
+  ['mine',"act.mine({ at: 'self', count: 2, damage: 6, radius: 60 });"], ['vortex',"act.vortex({ at: 'nearest', radius: 140, pull: 200, seconds: 2 });"],
+  ['orbit',"act.orbit({ count: 3, damage: 2, radius: 50, seconds: 5 });"], ['projectile',"act.projectile({ toward: 'nearest', damage: 4 });"],
+  ['shockwave',"act.shockwave({ radius: 100, damage: 5, knockback: 300 });"], ['dash',"act.dash({ toward: 'nearest', distance: 150, damage: 5 });"],
+  ['after',"act.after(0.5, () => {\n  \n});"], ['log',"log('value', me.hp);"]
+];
+
+/* ---- code editor: highlighting, line numbers, syntax line ---- */
+const BL_KW=/^(function|return|const|let|var|if|else|for|while|do|true|false|null|undefined|new|of|in|break|continue|typeof|switch|case|default|this)$/;
+const BL_HOOK=/^(think|onUlti|onSuper|onHit|onHurt|onKill|onLowHp|log|me|enemies|world|memory|act|target|attacker|victim)$/;
+function blHighlight(code, errLine){
+  const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  let inBlock=false; const out=[];
+  code.split('\n').forEach((line,i)=>{
+    let h='', j=0;
+    while(j<line.length){
+      if(inBlock){ const e=line.indexOf('*/',j); const seg=e<0?line.slice(j):line.slice(j,e+2); h+=`<span class="c">${esc(seg)}</span>`; j+=seg.length; if(e>=0) inBlock=false; continue; }
+      const rest=line.slice(j); let m;
+      if(rest.startsWith('//')){ h+=`<span class="c">${esc(rest)}</span>`; break; }
+      if(rest.startsWith('/*')){ inBlock=true; continue; }
+      if((m=/^(['"`])(?:\\.|(?!\1).)*\1?/.exec(rest))){ h+=`<span class="s">${esc(m[0])}</span>`; j+=m[0].length; continue; }
+      if((m=/^\d+(\.\d+)?/.exec(rest))){ h+=`<span class="n">${m[0]}</span>`; j+=m[0].length; continue; }
+      if((m=/^act\.[A-Za-z]+/.exec(rest))){ h+=`<span class="a">${m[0]}</span>`; j+=m[0].length; continue; }
+      if((m=/^[A-Za-z_$][\w$]*/.exec(rest))){ const w=m[0]; h+= BL_KW.test(w)?`<span class="k">${w}</span>`:BL_HOOK.test(w)?`<span class="h">${w}</span>`:w; j+=w.length; continue; }
+      h+=esc(line[j]); j++;
+    }
+    out.push(i+1===errLine?`<span class="el">${h||' '}</span>`:h);
+  });
+  return out.join('\n')+'\n';
+}
+function blSyntaxLine(code){
+  try{ new Function('memory','log',code); return null; }
+  catch(e){ if(!(e instanceof SyntaxError)) return null; }
+  // the browser's own parser reports the line of a syntax error for a script element
+  let found=null;
+  const h=ev=>{ if((ev.error && ev.error.name==='SyntaxError') || /SyntaxError/.test(ev.message||'')){ found={line:Math.max(1,(ev.lineno||2)-1), msg:(ev.error&&ev.error.message)||ev.message}; ev.preventDefault(); ev.stopImmediatePropagation(); } };
+  window.addEventListener('error',h,true);
+  try{ const sc=document.createElement('script'); sc.textContent='(function(){\n'+code+'\n});'; document.head.appendChild(sc); sc.remove(); }
+  finally{ window.removeEventListener('error',h,true); }
+  if(found){ found.line=Math.min(found.line, code.split('\n').length); found.msg=String(found.msg).replace(/^.*?Node':\s*/,''); }
+  return found||{line:0,msg:'SyntaxError'};
+}
+function blEditorSync(){
+  const ta=$('bl-code'), hl=$('bl-hl'), gut=$('bl-gut'); if(!ta||!hl) return;
+  hl.innerHTML=blHighlight(ta.value, BotLab.errLine||0);
+  const n=ta.value.split('\n').length;
+  gut.innerHTML=Array.from({length:n},(_,i)=>`<div${i+1===BotLab.errLine?' class="el"':''}>${i+1}</div>`).join('');
+  hl.scrollTop=ta.scrollTop; hl.scrollLeft=ta.scrollLeft; gut.scrollTop=ta.scrollTop;
+}
+function blInsertAtCursor(text){
+  const ta=$('bl-code'), d=BotLab.draft; if(!d) return;
+  if(!ta){ d.code=(d.code||'')+'\n'+text; return; }
+  const s=ta.selectionStart??ta.value.length, e=ta.selectionEnd??s;
+  const lineStart=ta.value.lastIndexOf('\n',s-1)+1, indent=(/^\s*/.exec(ta.value.slice(lineStart,s))||[''])[0];
+  const t=text.split('\n').map((l,i)=>i?indent+l:l).join('\n');
+  ta.value=ta.value.slice(0,s)+t+ta.value.slice(e); ta.selectionStart=ta.selectionEnd=s+t.length; d.code=ta.value;
+  BotLab.errLine=0; blEditorSync(); ta.focus();
+}
+
+/* ---- look preview (draws with the real game art into a small canvas) ---- */
+function blPreviewLoop(){
+  const cvp=$('bl-prev');
+  if(!cvp || BotLab.tab!=='look' || BotLab.view!=='edit' || screens.botlab.classList.contains('hidden')){ BotLab.previewOn=false; return; }
+  const pc=cvp.getContext('2d'), Wp=cvp.width, Hp=cvp.height, t=performance.now()/1000;
+  const def=botDef(BotLab.draft), S=1.7, r=def.radius*S;
+  const pv=BotLab.pv||(BotLab.pv={parts:[], last:t});
+  const dt=Math.min(0.05,t-pv.last); pv.last=t;
+  const cxp=Wp/2+Math.cos(t*0.9)*Wp*0.14, cyp=Hp/2+Math.sin(t*1.3)*Hp*0.1;
+  const f={x:cxp,y:cyp,r,def,wAngle:t*(def.spin||2.5)*0.6,wLenNow:def.wLen||24,vx:-Math.sin(t*0.9)*Wp*0.14*0.9*8,vy:Math.cos(t*1.3)*Hp*0.1*1.3*8,flash:0};
+  const saved=ctx; ctx=pc;
+  try{
+    pc.clearRect(0,0,Wp,Hp); pc.fillStyle='#ebe6dc'; pc.fillRect(0,0,Wp,Hp);
+    pc.strokeStyle='rgba(27,27,27,0.06)'; pc.lineWidth=1; for(let gx=0;gx<Wp;gx+=24){ pc.beginPath(); pc.moveTo(gx,0); pc.lineTo(gx,Hp); pc.stroke(); } for(let gy=0;gy<Hp;gy+=24){ pc.beginPath(); pc.moveTo(0,gy); pc.lineTo(Wp,gy); pc.stroke(); }
+    botTrail(f,S,dt,p=>pv.parts.push(p));
+    for(const p of pv.parts){ p.t+=dt; p.x+=p.vx*dt; p.y+=p.vy*dt; }
+    pv.parts=pv.parts.filter(p=>p.t<p.life);
+    for(const p of pv.parts){ pc.globalAlpha=Math.max(0,1-p.t/p.life); pc.fillStyle=p.color; pc.beginPath(); pc.arc(p.x,p.y,p.r,0,Math.PI*2); pc.fill(); }
+    pc.globalAlpha=1;
+    drawBotAura(f,S,t);
+    if(!def.fists){ drawWeapon(f,S); if(def.dual) drawWeapon(f,S,f.wAngle+Math.PI); }
+    pc.fillStyle=def.color; pc.strokeStyle='#1b1b1b'; pc.lineWidth=3.5*S; pc.beginPath(); pc.arc(f.x,f.y,r,0,Math.PI*2); pc.fill(); pc.stroke();
+    drawBotLook(f,S);
+    if(def.weaponType!=='melee'){ const a=t*2.2; pc.fillStyle=def.tint; pc.strokeStyle='#1b1b1b'; pc.lineWidth=2; const bx=f.x+Math.cos(a)*(r+60), by=f.y+Math.sin(a)*(r+60); pc.beginPath(); pc.arc(bx,by,6,0,Math.PI*2); pc.fill(); pc.stroke(); }
+  } finally { ctx=saved; }
+  requestAnimationFrame(blPreviewLoop);
+}
+function blStartPreview(){ if(BotLab.previewOn) return; BotLab.previewOn=true; requestAnimationFrame(blPreviewLoop); }
+
+/* ---- test arena ---- */
+function blTestOpponents(){
+  const own=BotLab.draft&&BotLab.draft.uid;
+  return [{v:'dummy',n:BT('dummy')}].concat(FIGHTERS.filter(f=>!(f.bot && f.cfg.uid===own)).map(f=>({v:f.id,n:f.name+(f.bot?' 🤖':'')})));
+}
+function blStartTest2(cfg){
+  const idx=FIGHTERS.findIndex(f=>f.bot && f.cfg.uid===cfg.uid);
+  if(idx<0) return;
+  let opp=BotLab.testOpp||'dummy', added=false, oi;
+  if(opp==='dummy'){ FIGHTERS.push(DUMMY_DEF); oi=FIGHTERS.length-1; added=true; }
+  else { oi=FIGHTERS.findIndex(f=>f.id===opp); if(oi<0){ oi=Math.floor(Math.random()*FIGHTERS_BASE.length); } }
+  mode='duel';
+  window.__bwTrackMode='botlab_test';
+  try{ startGame([idx,oi]); } finally { window.__bwTrackMode=null; if(added) FIGHTERS.splice(FIGHTERS.indexOf(DUMMY_DEF),1); }
+  const me=game.fighters[0], op=game.fighters[1];
+  game.blTest={uid:cfg.uid, opp, start:0};
+  game.introT=Math.min(game.introT,0.4);
+  for(const f of [me,op]) f.tStats={dealt:0,taken:0,hits:0,ultis:0,supers:0,healed:0,events:0,tl:{}};
+  if(opp==='dummy'){ op.hp=op.maxHp=DUMMY_DEF.hp; schedule(30.4,()=>{ if(game.blTest && !game.over){ game.over=true; BotLab.finishTest(null,true); } }); }
+  if(BotLab.testSpeed>1){ $('speedBtn').classList.remove('hidden'); $('speedBtn').textContent='⏩ '+BotLab.testSpeed+'×'; }
+}
+BotLab.debug=true; BotLab.testOpp='dummy'; BotLab.testSpeed=1; BotLab.tab='build';
+BotLab.finishTest=function(winner,timeUp){
+  if(!game || !game.blTest || game.blTest.done) return;
+  game.blTest.done=true;
+  const me=game.fighters[0], op=game.fighters[1], st=me.tStats, dur=Math.max(1,game.time-0.4);
+  const b=BotBrains.list.find(x=>x.f===me);
+  const secs=Math.ceil(dur), tl=Array.from({length:Math.min(60,secs)},(_,i)=>Math.round(st.tl[i]||0));
+  BotLab.report={ result: game.blTest.opp==='dummy'?'dummy':(winner===me?'win':winner?'loss':'draw'), opp:op.def.name, dur, ...st,
+    dps:st.dealt/dur, rate:b?b.rate||0:0, lat:b?b.lat||0:0, err:b&&b.dead?BotLab.lastError:'', tl, code:!!me.def.code, custom:me.def.passive==='custom' };
+  stopGame(); $('winnerOverlay').classList.add('hidden'); $('speedBtn').classList.add('hidden');
+  BotLab.view='report'; renderBotLab(); show('botlab');
+};
+function blReportHTML(){
+  const R=BotLab.report, t=BT; if(!R) return '';
+  const head=R.result==='dummy'?t('rDummy'):R.result==='win'?t('rWin'):R.result==='loss'?t('rLoss'):t('rDraw');
+  const col=R.result==='win'?'#1a9c4a':R.result==='loss'?'#d63031':'#6b6375';
+  const cell=(k,v)=>`<div class="bl-rc"><small>${t(k)}</small><b>${v}</b></div>`;
+  const mx=Math.max(1,...R.tl), bars=R.tl.map((v,i)=>`<i style="height:${Math.round(v/mx*100)}%" title="${i}s: ${v}"></i>`).join('');
+  const tips=[];
+  if(R.err) tips.push(t('tipErr')+R.err);
+  if(R.hits===0) tips.push(t('tipNoHits'));
+  if(R.ultis===0 && R.dur>12) tips.push(t('tipNoUlti'));
+  if(R.result!=='dummy' && R.taken>R.dealt) tips.push(t('tipTaken'));
+  if(R.code && R.lat>120) tips.push(t('tipSlow'));
+  if(R.result==='dummy' && R.hits>0 && R.dps<4) tips.push(t('tipLowDps'));
+  if(!tips.length && (R.result==='win' || R.dps>=4)) tips.push(t('tipGood'));
+  return `<h2 class="bl-h">${t('report')}</h2>
+    <div class="bl-box"><div class="bl-rhead" style="color:${col}">${head}</div><div class="bl-rsub">${escHtml(BotLab.draft?BotLab.draft.name:'')} vs ${escHtml(R.opp)}</div>
+      <div class="bl-rgrid">${cell('rDur',R.dur.toFixed(1)+' s')}${cell('rDealt',Math.round(R.dealt))}${cell('rTaken',Math.round(R.taken))}${cell('rDps',R.dps.toFixed(1))}
+      ${cell('rHits',R.hits)}${cell('rHeal',Math.round(R.healed))}${cell('rUlti',R.ultis)}${cell('rSup',R.supers)}
+      ${R.code?cell('rThink',R.rate)+cell('rLat',R.lat+' ms'):''}${R.custom?cell('rEv',R.events):''}</div>
+      <label>${t('rTimeline')}</label><div class="bl-bars">${bars}</div>
+      <label>${t('tips')}</label><ul class="bl-tips">${tips.map(x=>`<li>${escHtml(x)}</li>`).join('')}</ul></div>
+    <div class="bl-row wrap"><button class="btn pink" data-act="runTest">${t('again')}</button><button class="btn gray" data-act="toEditor">${t('toEditor')}</button></div>`;
+}
+
+/* ---- the editor view with tabs ---- */
+function blEditHTML(){
+  const d=BotLab.draft, t=BT, L1=LANG, used=blUsed(d), left=BOT_POINTS-used;
+  d.look=sanitizeLook(d.look,d.color);
+  const tabs=['build','look','code','test'].map(k=>`<button class="bl-tab ${BotLab.tab===k?'on':''}" data-act="tab" data-k="${k}">${t('tab'+k[0].toUpperCase()+k.slice(1))}</button>`).join('');
+  let body='';
+  if(BotLab.tab==='build'){
+    const statRow=k=>`<div class="bl-stat"><span class="bl-sl">${t(k)}</span>
+       <button class="bl-step" data-act="stat" data-k="${k}" data-v="-1" ${d.stats[k]<=1?'disabled':''} aria-label="-">−</button>
+       <span class="bl-pips">${[1,2,3,4,5].map(n=>`<i class="${n<=d.stats[k]?'on':''}"></i>`).join('')}</span>
+       <button class="bl-step" data-act="stat" data-k="${k}" data-v="1" ${(d.stats[k]>=5||left<=0)?'disabled':''} aria-label="+">+</button></div>`;
+    const opt=(ids,sel,isSup)=>`<option value="custom" ${sel==='custom'?'selected':''}>${t('customOpt')}</option>`+ids.map(id=>`<option value="${id}" ${id===sel?'selected':''}>${blAbilName(id,isSup)} · ${escHtml(blNameOf(id))}</option>`).join('');
+    const costLine=(which)=>{ const c=BotLab.costs[which]; return c==null?t('noCost'):(which==='ulti'?t('costU')(c):t('costS')(c)); };
+    const custom=(which)=>`<input id="bl-${which}Name" maxlength="18" placeholder="${t('abilName')}" value="${escHtml(which==='ulti'?(d.ultiName||''):(d.supName||''))}">
+      <div class="bl-desc">${which==='ulti'?t('customU'):t('customS')}</div><div class="bl-desc bl-cost">${costLine(which)}</div>`;
+    const P=BL[L1].passives, ev=BotLab.costs.ev||null;
+    body=`<div class="bl-box">
+      <div class="bl-two"><div><label for="bl-name">${t('name')}</label><input id="bl-name" maxlength="14" value="${escHtml(d.name)}"></div>
+        <div><label for="bl-color">${t('color')}</label><input id="bl-color" type="color" value="${escHtml(d.color)}"></div></div>
+      <label>${t('weapon')}</label><div class="bl-chips">${Object.keys(BOT_WEAPONS).map(k=>`<button class="bl-chip ${d.weapon===k?'on':''}" data-act="weapon" data-k="${k}">${BOT_WEAPONS[k].icon} ${BOT_WEAPONS[k][L1]}</button>`).join('')}</div>
+      <label>${t('stats')} <span class="bl-left">${t('points')}: ${left}</span></label>
+      ${['hp','dmg','spd','rate'].map(statRow).join('')}
+      <label for="bl-ulti">${t('ulti')}</label><select id="bl-ulti">${opt(BOT_ULTIS,d.ulti,false)}</select>${d.ulti==='custom'?custom('ulti'):`<div class="bl-desc">${ABIL_DESC['u_'+d.ulti][L1]}</div>`}
+      <label for="bl-sup">${t('sup')}</label><select id="bl-sup">${opt(BOT_SUPERS,d.sup,true)}</select>${d.sup==='custom'?custom('sup'):`<div class="bl-desc">${ABIL_DESC['s_'+d.sup][L1]}</div>`}
+      <label for="bl-passive">${t('passive')}</label><select id="bl-passive">${Object.keys(P).map(k=>`<option value="${k}" ${k===d.passive?'selected':''}>${P[k][0]}</option>`).join('')}</select>
+      <div class="bl-desc">${d.passive==='custom'?t('customP'):P[d.passive][1]}</div>
+      ${d.passive==='custom'&&ev?`<div class="bl-desc bl-cost">${Object.keys(ev).map(k=>t('evCost')(EV_FN[k],ev[k],ABIL_BUDGET[k])).join(' · ')||t('noCost')}</div>`:''}
+    </div>`;
+  } else if(BotLab.tab==='look'){
+    const LK=d.look, N=LOOK_NAMES[L1];
+    const chips=(k)=>`<div class="bl-chips">${LOOK_OPTS[k].map(v=>`<button class="bl-chip ${LK[k]===v?'on':''}" data-act="look" data-k="${k}" data-v="${v}">${N[k][v]}</button>`).join('')}</div>`;
+    const colorIn=(k)=>`<div><label for="bl-${k}">${t(k)}</label><input id="bl-${k}" type="color" value="${escHtml(LK[k])}"></div>`;
+    body=`<div class="bl-box bl-lookwrap">
+      <div class="bl-prevbox"><canvas id="bl-prev" width="280" height="220" aria-label="${t('preview')}"></canvas><small>${t('preview')}</small></div>
+      <div class="bl-two"><div><label for="bl-color">${t('color')}</label><input id="bl-color" type="color" value="${escHtml(d.color)}"></div>${colorIn('color2')}</div>
+      <label>${t('face')}</label><div class="bl-chips">${Object.keys(BL.en.faces).map(k=>`<button class="bl-chip ${d.face===k?'on':''}" data-act="face" data-k="${k}">${BL[L1].faces[k]}</button>`).join('')}</div>
+      <label>${t('pattern')}</label>${chips('pattern')}
+      <label>${t('hat')}</label>${chips('hat')}
+      <div class="bl-two">${colorIn('hatColor')}${colorIn('weaponColor')}</div>
+      <div class="bl-two">${colorIn('bulletColor')}<div></div></div>
+      <label>${t('trail')}</label>${chips('trail')}
+      <label>${t('aura')}</label>${chips('aura')}
+    </div>`;
+  } else if(BotLab.tab==='code'){
+    const ex=BL_EXAMPLES.find(x=>x.id===BotLab.exId)||BL_EXAMPLES[0], tut=BL_TUT[L1], ti=Math.min(BotLab.tutI||0,tut.length-1);
+    body=`<div class="bl-box">
+      <label class="bl-check"><input type="checkbox" id="bl-usecode" ${d.useCode?'checked':''}> ${t('useCode')}</label>
+      ${d.useCode?`
+      <div class="bl-ed"><div class="bl-gut" id="bl-gut" aria-hidden="true"></div><div class="bl-edw"><pre id="bl-hl" aria-hidden="true"></pre><textarea id="bl-code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-label="${t('code')}">${escHtml(d.code)}</textarea></div></div>
+      <div class="bl-snips"><small>${t('insert')}:</small>${BL_SNIPS.map((s,i)=>`<button class="bl-snip" data-act="snip" data-i="${i}">${s[0]}</button>`).join('')}</div>
+      <div class="bl-row"><button class="btn gray bl-sm" data-act="check">${t('check')}</button>${BotLab.undoCode!=null?`<button class="btn gray bl-sm" data-act="undo">${t('undo')}</button>`:''}</div>
+      ${BotLab.codeMsg?`<div class="bl-msg ${BotLab.codeOk?'ok':'err'}">${escHtml(BotLab.codeMsg)}</div>`:''}`:''}
+    </div>
+    ${d.useCode?`<div class="bl-box"><label for="bl-ex">${t('examples')}</label>
+      <select id="bl-ex">${BL_EXAMPLES.map(x=>`<option value="${x.id}" ${x.id===ex.id?'selected':''}>${x[L1][0]}</option>`).join('')}</select>
+      <div class="bl-desc">${ex[L1][1]}</div>
+      <div class="bl-row"><button class="btn bl-sm" data-act="useEx">${t('useEx')}</button></div></div>
+    <div class="bl-box"><label>${t('tutorial')} <span class="bl-left">${t('step')(ti+1,tut.length)}</span></label>
+      <div class="bl-tut"><b>${escHtml(tut[ti][0])}</b><p>${escHtml(tut[ti][1])}</p><pre>${blHighlight(tut[ti][2],0)}</pre></div>
+      <div class="bl-row"><button class="btn gray bl-sm" data-act="tut" data-v="-1" ${ti<=0?'disabled':''}>${t('prev')}</button><button class="btn bl-sm" data-act="tutTry">${t('tryIt')}</button><button class="btn gray bl-sm" data-act="tut" data-v="1" ${ti>=tut.length-1?'disabled':''}>${t('next')}</button></div></div>
+    <details class="bl-api"><summary>${t('api')}</summary>${t('apiHelp')}</details>`:''}`;
+  } else {
+    body=`<div class="bl-box">
+      <label for="bl-opp">${t('opp')}</label><select id="bl-opp">${blTestOpponents().map(o=>`<option value="${escHtml(o.v)}" ${o.v===BotLab.testOpp?'selected':''}>${escHtml(o.n)}</option>`).join('')}</select>
+      <label>${t('speed')}</label><div class="bl-chips">${[1,2,4].map(s=>`<button class="bl-chip ${BotLab.testSpeed===s?'on':''}" data-act="tspeed" data-v="${s}">${s}×</button>`).join('')}</div>
+      <label class="bl-check"><input type="checkbox" id="bl-debug" ${BotLab.debug?'checked':''}> ${t('debug')}</label>
+      <div class="bl-row"><button class="btn pink" data-act="runTest">${t('runTest')}</button>${BotLab.report?`<button class="btn gray bl-sm" data-act="showReport">${t('report')}</button>`:''}</div>
+    </div>`;
+  }
+  return `<h2 class="bl-h">${t('title')}</h2>
+    <div class="bl-tabs" role="tablist">${tabs}</div>
+    ${body}
+    ${BotLab.exportText?`<div class="bl-box"><label for="bl-export">${t('exportHint')}</label><textarea id="bl-export" rows="4" readonly>${escHtml(BotLab.exportText)}</textarea>
+      <div class="bl-row"><button class="btn bl-sm" data-act="copy">${t('copy')}</button></div></div>`:''}
+    <div class="bl-row wrap">
+      <button class="btn orange" data-act="save">${t('save')}</button>
+      <button class="btn gray" data-act="export">${t('exportBtn')}</button>
+      ${BotLab.editIdx>=0?`<button class="btn gray bl-del" data-act="del">${BotLab.delArm?t('delSure'):t('del')}</button>`:''}
+    </div>
+    <div id="bl-saveMsg" class="bl-msg"></div>
+    <button class="btn gray" data-act="toList">${t('back')}</button>`;
+}
+function blAfterRender(){
+  if(BotLab.view==='edit' && BotLab.tab==='code') blEditorSync();
+  if(BotLab.view==='edit' && BotLab.tab==='look') blStartPreview();
+}
+
 function blNameOf(id){ const d=FIGHTERS_BASE.find(f=>f.id===id); return d?d.name:id; }
 function blAbilName(id,isSup,c){ if(id==='custom') return '✏️ '+((isSup?c&&c.supName:c&&c.ultiName)||'CUSTOM').toUpperCase(); const d=FIGHTERS_BASE.find(f=>f.id===id); return (isSup?d.superName:d.special).replace('!',''); }
 function blUsed(d){ return ['hp','dmg','spd','rate'].reduce((t,k)=>t+d.stats[k],0); }
@@ -7482,45 +8367,25 @@ function renderBotLab(){
       <button class="btn gray" data-act="home">${t('back')}</button>`;
     return;
   }
-  const d=BotLab.draft, used=blUsed(d), left=BOT_POINTS-used;
-  const statRow=k=>`<div class="bl-stat"><span class="bl-sl">${t(k)}</span>
-     <button class="bl-step" data-act="stat" data-k="${k}" data-v="-1" ${d.stats[k]<=1?'disabled':''} aria-label="-">−</button>
-     <span class="bl-pips">${[1,2,3,4,5].map(n=>`<i class="${n<=d.stats[k]?'on':''}"></i>`).join('')}</span>
-     <button class="bl-step" data-act="stat" data-k="${k}" data-v="1" ${(d.stats[k]>=5||left<=0)?'disabled':''} aria-label="+">+</button></div>`;
-  const opt=(ids,sel,isSup)=>`<option value="custom" ${sel==='custom'?'selected':''}>${t('customOpt')}</option>`+ids.map(id=>`<option value="${id}" ${id===sel?'selected':''}>${blAbilName(id,isSup)} · ${escHtml(blNameOf(id))}</option>`).join('');
-  const costLine=(which)=>{ const c=BotLab.costs[which]; return c==null?t('noCost'):(which==='ulti'?t('costU')(c):t('costS')(c)); };
-  const custom=(which)=>`<input id="bl-${which}Name" maxlength="18" placeholder="${t('abilName')}" value="${escHtml(which==='ulti'?(d.ultiName||''):(d.supName||''))}">
-    <div class="bl-desc">${which==='ulti'?t('customU'):t('customS')}</div><div class="bl-desc bl-cost">${costLine(which)}</div>`;
-  const P=BL[L1].passives;
-  root.innerHTML=`<h2 class="bl-h">${t('title')}</h2>
-    <div class="bl-box">
-      <div class="bl-two"><div><label for="bl-name">${t('name')}</label><input id="bl-name" maxlength="14" value="${escHtml(d.name)}"></div>
-        <div><label for="bl-color">${t('color')}</label><input id="bl-color" type="color" value="${escHtml(d.color)}"></div></div>
-      <label>${t('face')}</label><div class="bl-chips">${Object.keys(BL.en.faces).map(k=>`<button class="bl-chip ${d.face===k?'on':''}" data-act="face" data-k="${k}">${BL[L1].faces[k]}</button>`).join('')}</div>
-      <label>${t('weapon')}</label><div class="bl-chips">${Object.keys(BOT_WEAPONS).map(k=>`<button class="bl-chip ${d.weapon===k?'on':''}" data-act="weapon" data-k="${k}">${BOT_WEAPONS[k].icon} ${BOT_WEAPONS[k][L1]}</button>`).join('')}</div>
-      <label>${t('stats')} <span class="bl-left">${t('points')}: ${left}</span></label>
-      ${['hp','dmg','spd','rate'].map(statRow).join('')}
-      <label for="bl-ulti">${t('ulti')}</label><select id="bl-ulti">${opt(BOT_ULTIS,d.ulti,false)}</select>${d.ulti==='custom'?custom('ulti'):`<div class="bl-desc">${ABIL_DESC['u_'+d.ulti][L1]}</div>`}
-      <label for="bl-sup">${t('sup')}</label><select id="bl-sup">${opt(BOT_SUPERS,d.sup,true)}</select>${d.sup==='custom'?custom('sup'):`<div class="bl-desc">${ABIL_DESC['s_'+d.sup][L1]}</div>`}
-      <label for="bl-passive">${t('passive')}</label><select id="bl-passive">${Object.keys(P).map(k=>`<option value="${k}" ${k===d.passive?'selected':''}>${P[k][0]}</option>`).join('')}</select><div class="bl-desc">${P[d.passive][1]}</div>
-    </div>
-    <div class="bl-box">
-      <label class="bl-check"><input type="checkbox" id="bl-usecode" ${d.useCode?'checked':''}> ${t('useCode')}</label>
-      ${d.useCode?`<textarea id="bl-code" rows="14" spellcheck="false">${escHtml(d.code)}</textarea>
-        <div class="bl-row"><button class="btn gray bl-sm" data-act="check">${t('check')}</button></div>
-        ${BotLab.codeMsg?`<div class="bl-msg ${BotLab.codeOk?'ok':'err'}">${escHtml(BotLab.codeMsg)}</div>`:''}
-        <details class="bl-api"><summary>${t('api')}</summary>${t('apiHelp')}</details>`:''}
-    </div>
-    ${BotLab.exportText?`<div class="bl-box"><label for="bl-export">${t('exportHint')}</label><textarea id="bl-export" rows="4" readonly>${escHtml(BotLab.exportText)}</textarea>
-      <div class="bl-row"><button class="btn bl-sm" data-act="copy">${t('copy')}</button></div></div>`:''}
-    <div class="bl-row wrap">
-      <button class="btn orange" data-act="save">${t('save')}</button>
-      <button class="btn pink" data-act="testDraft">${t('test')}</button>
-      <button class="btn gray" data-act="export">${t('exportBtn')}</button>
-      ${BotLab.editIdx>=0?`<button class="btn gray bl-del" data-act="del">${BotLab.delArm?t('delSure'):t('del')}</button>`:''}
-    </div>
-    <div id="bl-saveMsg" class="bl-msg"></div>
-    <button class="btn gray" data-act="toList">${t('back')}</button>`;
+  if(BotLab.view==='report'){ root.innerHTML=blReportHTML(); return; }
+  root.innerHTML=blEditHTML(); blAfterRender();
+}
+const EV_TEMPLATE=`
+
+// Custom passive: reacts to what happens in the fight (budgets: hit 10, hurt 10, kill 30, low HP 60)
+function onHit(me, target, act, world) {
+  act.projectile({ toward: 'nearest', damage: 2 });
+}
+function onLowHp(me, enemies, act, world) {
+  act.heal(10);
+  act.shield(2);
+}`;
+function blPutFunction(code,fnSrc){
+  const name=(/^function\s+([A-Za-z_$][\w$]*)/.exec(fnSrc)||[])[1]; if(!name) return code+'\n\n'+fnSrc;
+  const m=new RegExp('function\\s+'+name+'\\s*\\(').exec(code); if(!m) return (code?code.replace(/\s*$/,'')+'\n\n':'')+fnSrc;
+  let i=code.indexOf('{',m.index), depth=0, j=i;
+  for(; j<code.length; j++){ const ch=code[j]; if(ch==='{') depth++; else if(ch==='}'){ depth--; if(depth===0){ j++; break; } } }
+  return code.slice(0,m.index)+fnSrc+code.slice(j);
 }
 function blStoreDraft(){
   const d=BotLab.draft; const bots=loadBots();
@@ -7546,7 +8411,7 @@ $('botlab').addEventListener('click',e=>{
   else if(a==='copyEx'){ BotLab.draft=JSON.parse(JSON.stringify(BOT_EXAMPLE)); BotLab.draft.uid=newUid(); BotLab.editIdx=-1; BotLab.view='edit'; BotLab.exportText=''; BotLab.codeMsg=''; }
   else if(a==='edit'){ const bots=loadBots(); BotLab.editIdx=+b.dataset.i; BotLab.draft=JSON.parse(JSON.stringify(bots[BotLab.editIdx])); BotLab.view='edit'; BotLab.exportText=''; BotLab.codeMsg=''; BotLab.delArm=false;
     BotLab.costs={ulti:BotLab.draft.ultiCost??null, sup:BotLab.draft.supCost??null}; }
-  else if(a==='test'){ const bots=loadBots(); blStartTest(bots[+b.dataset.i]); return; }
+  else if(a==='test'){ const bots=loadBots(); BotLab.editIdx=+b.dataset.i; BotLab.draft=JSON.parse(JSON.stringify(bots[BotLab.editIdx])); blStartTest2(BotLab.draft); return; }
   else if(a==='toggleImport'){ BotLab.importOpen=!BotLab.importOpen; }
   else if(a==='doImport'){
     const txt=($('bl-import')||{}).value||''; let c=null;
@@ -7560,13 +8425,33 @@ $('botlab').addEventListener('click',e=>{
     } else { const m=$('bl-importMsg'); if(m){ m.textContent=BT('badImport'); m.className='bl-msg err'; } }
     return;
   }
+  else if(a==='tab'){ BotLab.tab=b.dataset.k; BotLab.exportText=''; }
+  else if(a==='look'){ d.look=sanitizeLook(d.look,d.color); d.look[b.dataset.k]=b.dataset.v; }
+  else if(a==='snip'){ blInsertAtCursor(BL_SNIPS[+b.dataset.i][1]); return; }
+  else if(a==='useEx'){ const ex=BL_EXAMPLES.find(x=>x.id===BotLab.exId)||BL_EXAMPLES[0]; BotLab.undoCode=d.code; d.code=ex.code; BotLab.errLine=0; BotLab.codeMsg=''; BotLab.costs={ulti:null,sup:null};
+    if(/function\s+onUlti\s*\(/.test(ex.code) && d.ulti!=='custom'){ d.ulti='custom'; d.ultiName=d.ultiName||'MY ULTI'; }
+    if(/function\s+onSuper\s*\(/.test(ex.code) && d.sup!=='custom'){ d.sup='custom'; d.supName=d.supName||'MY SUPER'; }
+    if(/function\s+on(Hit|Hurt|Kill|LowHp)\s*\(/.test(ex.code)) d.passive='custom'; }
+  else if(a==='undo'){ if(BotLab.undoCode!=null){ d.code=BotLab.undoCode; BotLab.undoCode=null; BotLab.errLine=0; } }
+  else if(a==='tut'){ BotLab.tutI=Math.max(0,(BotLab.tutI||0)+(+b.dataset.v)); }
+  else if(a==='tutTry'){ const st=BL_TUT[LANG][Math.min(BotLab.tutI||0,BL_TUT[LANG].length-1)][2];
+    if(/^function\s/.test(st)){ BotLab.undoCode=d.code; d.code=blPutFunction(d.code,st); } else { blInsertAtCursor(st); return; } }
+  else if(a==='tspeed'){ BotLab.testSpeed=+b.dataset.v; }
+  else if(a==='runTest'){ blValidate(()=>{ blStoreDraft(); blStartTest2(BotLab.draft); }); return; }
+  else if(a==='toEditor'){ BotLab.view='edit'; BotLab.tab='test'; }
+  else if(a==='showReport'){ BotLab.view='report'; }
   else if(a==='toList'){ BotLab.view='list'; BotLab.lastError=''; }
   else if(a==='face'){ d.face=b.dataset.k; }
   else if(a==='weapon'){ d.weapon=b.dataset.k; }
   else if(a==='stat'){ const k=b.dataset.k, v=+b.dataset.v; const nv=d.stats[k]+v; if(nv>=1&&nv<=5&&(v<0||blUsed(d)<BOT_POINTS)) d.stats[k]=nv; }
-  else if(a==='check'){ checkBotCode(d.code,(ok,msg,r)=>{ BotLab.codeOk=ok; BotLab.codeMsg=msg||(ok?BT('saved'):'');
-      if(ok){ BotLab.costs={ulti:r.ultiCost, sup:r.supCost}; const parts=[];
+  else if(a==='check'){
+    const syn=blSyntaxLine(d.code);
+    if(syn){ BotLab.codeOk=false; BotLab.errLine=syn.line; BotLab.codeMsg=BT('codeErr')+BT('line')(syn.line)+syn.msg; renderBotLab(); return; }
+    checkBotCode(d.code,(ok,msg,r)=>{ BotLab.codeOk=ok; BotLab.codeMsg=msg||(ok?BT('saved'):''); BotLab.errLine=(!ok&&r&&r.line)||0;
+      if(ok){ BotLab.costs={ulti:r.ultiCost, sup:r.supCost, ev:r.evCost}; const parts=[];
         if(r.ultiCost!=null) parts.push('onUlti: '+r.ultiCost+'/100'); if(r.supCost!=null) parts.push('onSuper: '+r.supCost+'/200');
+        for(const k in (r.evCost||{})) parts.push(EV_FN[k]+': '+r.evCost[k]+'/'+ABIL_BUDGET[k]);
+        if(r.logs && r.logs.length) parts.push('log: '+r.logs.slice(-2).join(' | '));
         BotLab.codeMsg=[msg,parts.join(' · ')].filter(Boolean).join('  ·  ')||'OK'; }
       renderBotLab(); }); return; }
   else if(a==='save'){ blValidate(()=>{ const ok=blStoreDraft(); BotLab.delArm=false; renderBotLab(); const m=$('bl-saveMsg'); if(m){ m.textContent=ok?BT('saved'):'localStorage'; m.className='bl-msg '+(ok?'ok':'err'); } }); return; }
@@ -7586,7 +8471,8 @@ $('botlab').addEventListener('input',e=>{
   const d=BotLab.draft; if(!d) return;
   if(e.target.id==='bl-name') d.name=e.target.value;
   if(e.target.id==='bl-color') d.color=e.target.value;
-  if(e.target.id==='bl-code'){ d.code=e.target.value; BotLab.codeMsg=''; BotLab.costs={ulti:null,sup:null}; }
+  if(e.target.id==='bl-code'){ d.code=e.target.value; BotLab.codeMsg=''; BotLab.costs={ulti:null,sup:null}; BotLab.errLine=0; blEditorSync(); }
+  if(['bl-color2','bl-hatColor','bl-weaponColor','bl-bulletColor'].includes(e.target.id)){ d.look=sanitizeLook(d.look,d.color); d.look[e.target.id.slice(3)]=e.target.value; }
   if(e.target.id==='bl-ultiName') d.ultiName=e.target.value.slice(0,18);
   if(e.target.id==='bl-supName') d.supName=e.target.value.slice(0,18);
 });
@@ -7595,16 +8481,27 @@ $('botlab').addEventListener('change',e=>{
   const id=e.target.id;
   if(id==='bl-ulti'){ d.ulti=e.target.value; if(d.ulti==='custom'){ d.useCode=true; if(!/function\s+onUlti\s*\(/.test(d.code)) d.code=(d.code||'')+ULTI_TEMPLATE; if(!d.ultiName) d.ultiName='MY ULTI'; } }
   else if(id==='bl-sup'){ d.sup=e.target.value; if(d.sup==='custom'){ d.useCode=true; if(!/function\s+onSuper\s*\(/.test(d.code)) d.code=(d.code||'')+SUPER_TEMPLATE; if(!d.supName) d.supName='MY SUPER'; } }
-  else if(id==='bl-passive') d.passive=e.target.value;
-  else if(id==='bl-usecode'){ d.useCode=e.target.checked; if(!d.useCode){ if(d.ulti==='custom') d.ulti='aspawa'; if(d.sup==='custom') d.sup='thor'; } }
+  else if(id==='bl-passive'){ d.passive=e.target.value; if(d.passive==='custom'){ d.useCode=true; if(!/function\s+on(Hit|Hurt|Kill|LowHp)\s*\(/.test(d.code)) d.code=(d.code||'')+EV_TEMPLATE; } }
+  else if(id==='bl-usecode'){ d.useCode=e.target.checked; if(!d.useCode){ if(d.ulti==='custom') d.ulti='aspawa'; if(d.sup==='custom') d.sup='thor'; if(d.passive==='custom') d.passive='none'; } }
+  else if(id==='bl-ex'){ BotLab.exId=e.target.value; }
+  else if(id==='bl-opp'){ BotLab.testOpp=e.target.value; return; }
+  else if(id==='bl-debug'){ BotLab.debug=e.target.checked; return; }
   else return;
   renderBotLab();
 });
 // Tab inserts spaces in the code box instead of leaving it
 $('botlab').addEventListener('keydown',e=>{
-  if(e.target.id==='bl-code' && e.key==='Tab'){ e.preventDefault(); const ta=e.target, s=ta.selectionStart;
-    ta.value=ta.value.slice(0,s)+'  '+ta.value.slice(ta.selectionEnd); ta.selectionStart=ta.selectionEnd=s+2; BotLab.draft.code=ta.value; }
+  if(e.target.id!=='bl-code') return;
+  const ta=e.target, s=ta.selectionStart;
+  if(e.key==='Tab'){ e.preventDefault(); ta.value=ta.value.slice(0,s)+'  '+ta.value.slice(ta.selectionEnd); ta.selectionStart=ta.selectionEnd=s+2; }
+  else if(e.key==='Enter' && !e.isComposing){ e.preventDefault();
+    const ls=ta.value.lastIndexOf('\n',s-1)+1, before=ta.value.slice(ls,s); let ind=(/^[ \t]*/.exec(before)||[''])[0];
+    if(/[{(\[]\s*$/.test(before)) ind+='  ';
+    const ins='\n'+ind; ta.value=ta.value.slice(0,s)+ins+ta.value.slice(ta.selectionEnd); ta.selectionStart=ta.selectionEnd=s+ins.length; }
+  else return;
+  BotLab.draft.code=ta.value; BotLab.errLine=0; blEditorSync();
 });
+$('botlab').addEventListener('scroll',e=>{ if(e.target.id!=='bl-code') return; const hl=$('bl-hl'), g=$('bl-gut'); if(hl){ hl.scrollTop=e.target.scrollTop; hl.scrollLeft=e.target.scrollLeft; } if(g) g.scrollTop=e.target.scrollTop; },true);
 $('btnBotLab').addEventListener('click',()=>{ ac(); BotLab.view='list'; renderBotLab(); show('botlab'); });
 syncBotsToFighters();
 
@@ -8027,7 +8924,7 @@ TOURNEY.load();
 $('tourney').addEventListener('click',e=>{ const b=e.target.closest('[data-t]'); if(!b || b.disabled) return; TOURNEY.click(b.dataset.t,b); });
 $('btnTourney').addEventListener('click',()=>TOURNEY.openMenu());
 $('btnTContinue').addEventListener('click',()=>TOURNEY.continueAfter());
-$('speedBtn').addEventListener('click',()=>{ TOURNEY.speed=TOURNEY.speed===1?2:TOURNEY.speed===2?4:1; $('speedBtn').textContent='⏩ '+TOURNEY.speed+'×'; });
+$('speedBtn').addEventListener('click',()=>{ if(game && game.blTest){ BotLab.testSpeed=BotLab.testSpeed===1?2:BotLab.testSpeed===2?4:1; $('speedBtn').textContent='⏩ '+BotLab.testSpeed+'×'; return; } TOURNEY.speed=TOURNEY.speed===1?2:TOURNEY.speed===2?4:1; $('speedBtn').textContent='⏩ '+TOURNEY.speed+'×'; });
 document.addEventListener('keydown',e=>{ if(e.key==='Escape' && TOURNEY.sheet && !screens.tourney.classList.contains('hidden')){ TOURNEY.sheet=null; TOURNEY.render(); } });
 
 window.TOURNEY_READY=true; $('btnTourney').textContent=TX('menu');
