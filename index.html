@@ -354,6 +354,7 @@
       <div id="bpTitle" style="width:100%;text-align:center;font-weight:900;font-size:15px;color:#1b1b1b">👹 Choose the boss</div>
       <button class="bpick on" data-boss="colossus" style="--bc:#ff5a1f">🔥 THE COLOSSUS</button>
       <button class="bpick" data-boss="doom" style="--bc:#39ff6a">🟢 DOCTOR DOOM</button>
+      <button class="bpick" data-boss="infinity" style="--bc:#b13cf0">💎 INFINITY TYRANOX</button>
       <button class="bpick" data-boss="random" style="--bc:#8d6bff" id="bpRandom">🎲 Random</button>
     </div>
     <div class="grid" id="fighterGrid"></div>
@@ -776,6 +777,436 @@ function doomAttack(f,kind){
   }
 }
 
+
+/* ============ INFINITY TYRANOX (boss) ============
+   Tyranox with the completed gauntlet: every attack is one Infinity Stone.
+   Once per fight: TIME REWIND below 40% HP, THE SNAP at 25% HP. */
+const INF_DEF={
+  id:'infinity', name:'INFINITY TYRANOX', color:'#6a3fa0', light:'#e5d4f7',
+  weapon:'Infinity Gauntlet', hp:260, dmg:6, radius:54, moveMul:0.72,
+  weaponType:'melee', wLen:34, spin:2.4, hitCd:0.7, noUlti:true, boss:true, infinity:true, accent:'#b13cf0'
+};
+const ILLUSION_DEF={
+  id:'illusion', name:'ILLUSION', color:'#9c2b25', light:'#ffc9c4',
+  weapon:'Reality Gauntlet', hp:14, dmg:3, radius:28, moveMul:1.1,
+  weaponType:'melee', wLen:22, spin:3.4, hitCd:0.6, noUlti:true
+};
+BOSS_DEFS.infinity=INF_DEF;
+// balance knobs (tuned with simulated fights, like the other bosses)
+const INF_TUNE={ every:4.0, everyRage:3.2, bolt:3, boltEvery:1.6, power:7, mind:2.5, rewindCap:0.08, snap:0.3, soulTick:2,
+  moves:['power','space','time','reality','soul','mind'], movesRage:['power','mind','space','time','soul','reality','power','space'] };
+const INF_TX={
+  en:{ controlled:'MIND CONTROLLED', freed:'FREED', frozen:'TIME STOP', rewound:'REWOUND', bubbles:'REALITY BENDS', allStones:'ALL SIX STONES!' },
+  tr:{ controlled:'ZİHNİ ELE GEÇİRİLDİ', freed:'KURTULDU', frozen:'ZAMAN DURDU', rewound:'GERİ SARILDI', bubbles:'GERÇEKLİK BÜKÜLDÜ', allStones:'ALTI TAŞIN TAMAMI!' }
+};
+function ITX(k){ return (INF_TX[LANG]||INF_TX.en)[k]; }
+const INF_INFO={
+  stats:{en:'BOSS · HP 260 · The completed Infinity Gauntlet: 6 dmg punches, and a stone bolt at the nearest hero every 1.6s (3 dmg)',
+         tr:'BOSS · CAN 260 · Tamamlanmış Sonsuzluk Eldiveni: 6 hasarlık yumruklar ve 1.6 saniyede bir en yakın kahramana taş mermisi (3 hasar)'},
+  desc:{en:'Tyranox with all six Infinity Stones. Every attack uses one stone and lights it up on the gauntlet. POWER STONE: a purple sphere builds in his fist and explodes (7 dmg + huge knockback). SPACE STONE: blue portals open under every hero and pull them in next to him, slowed, then he slams the ground (6 dmg). REALITY STONE: every hero projectile in the air turns into harmless bubbles and two red illusions of him join the fight for 8s. SOUL STONE: chains the healthiest hero and drains their soul for 2s (10 dmg), healing twice that. TIME STONE: a green clock face sweeps the arena and stops time for every hero (1.4s), and he punches one of them (7 dmg). MIND STONE: takes over one hero for 2.5s; they fight for him and attack their own team. Once per fight, below 40% HP, TIME REWIND turns his health back up to 6 seconds earlier (up to 8% of his HP). At 25% HP he uses THE SNAP: a white flash, and every hero loses 30% of their remaining HP. Below 50% HP all six stones orbit him and he attacks faster. Resists stuns and knockback.',
+        tr:'Altı Sonsuzluk Taşı nın tamamına sahip Tyranox. Her saldırısı bir taşı kullanır ve o taş eldivende parlar. POWER STONE: yumruğunda mor bir küre büyür ve patlar (7 hasar + çok güçlü savurma). SPACE STONE: her kahramanın altında mavi portal açılır, onları yavaşlatılmış halde yanına çeker, sonra yere vurur (6 hasar). REALITY STONE: havadaki bütün kahraman mermileri zararsız baloncuklara dönüşür ve 8 saniyeliğine kendisinin iki kırmızı illüzyonu savaşa katılır. SOUL STONE: canı en yüksek kahramanı zincirler ve 2 saniye boyunca ruhunu emer (10 hasar), bunun iki katı kadar iyileşir. TIME STONE: arenayı yeşil bir saat kadranı süpürür, her kahramanın zamanı durur (1.4 sn) ve birine yumruk atar (7 hasar). MIND STONE: bir kahramanı 2.5 saniyeliğine ele geçirir; o kahraman onun için savaşır ve kendi takımına saldırır. Maç başına bir kez, canı yüzde 40 ın altına inince TIME REWIND canını 6 saniye öncesine geri sarar (canının en fazla yüzde 8 i kadar). Canı yüzde 25 e inince THE SNAP yapar: beyaz bir parlama ve her kahraman kalan canının yüzde 30 unu kaybeder. Canı yüzde 50 nin altındayken altı taş etrafında döner ve daha sık saldırır. Sersemletme ve savurmaya dirençlidir.'}
+};
+const STONE_IDX={power:0,space:1,reality:2,soul:3,time:4,mind:5};
+
+function infAttack(f,kind){
+  const S=game.scale, foes=aliveFoes(f);
+  if(!foes.length) return;
+  const rage=f.enraged, fx=game.infFx;
+  const heroes=foes.filter(x=>!x.minion), pool=heroes.length?heroes:foes;
+  const pick=()=>pool[Math.floor(rand(0,pool.length))];
+  const C=STONES[STONE_IDX[kind]].c;
+  f.activeStone=STONE_IDX[kind]; f.activeT=1.8;
+  fx.push({type:'stoneflare', f, c:C, t:0, dur:0.7});
+  announce(kind.toUpperCase()+' STONE!', C);
+
+  if(kind==='power'){
+    const R=(rage?200:170)*S;
+    f.rooted=1.0; f.busy=1.3; f.vx=0; f.vy=0;
+    game.bossTele.push({kind:'circle', follow:f, r:R, t:0, dur:1.0, color:C});
+    fx.push({type:'orb', f, c:C, t:0, dur:1.0});
+    SFX.charging();
+    schedule(1.0, ()=>{
+      if(game.over||f.dead) return;
+      game.shake=20; flashScreen(C,0.25);
+      addRing(f.x,f.y,C,R,11*S,0.6); addRing(f.x,f.y,'#ffffff',R*0.6,5*S,0.4);
+      addCracks(f.x,f.y,20,110*S);
+      fx.push({type:'nova', x:f.x, y:f.y, r:R, c:C, t:0, dur:0.5});
+      for(const e of aliveFoes(f)){
+        const d=dist(f.x,f.y,e.x,e.y);
+        if(d<R+e.r) applyDamage(e,f,INF_TUNE.power+(rage?2:0),(e.x-f.x)/Math.max(1,d)*640*S,(e.y-f.y)/Math.max(1,d)*640*S);
+      }
+      SFX.smash(); SFX.thunder();
+      if(rage) schedule(0.35, ()=>{   // enraged: an aftershock further out
+        if(game.over||f.dead) return;
+        const R2=R*1.6; addRing(f.x,f.y,C,R2,7*S,0.5);
+        for(const e of aliveFoes(f)){ const d=dist(f.x,f.y,e.x,e.y); if(d>R && d<R2+e.r) applyDamage(e,f,5,(e.x-f.x)/Math.max(1,d)*300*S,(e.y-f.y)/Math.max(1,d)*300*S); }
+        game.shake=12; SFX.heavy();
+      });
+    });
+
+  } else if(kind==='space'){
+    f.rooted=1.4; f.busy=1.6; f.vx=0; f.vy=0;
+    const list=pool.slice();
+    for(const e of list){ game.bossTele.push({kind:'circle', follow:e, r:e.r+16*S, t:0, dur:0.8, color:C}); fx.push({type:'portal', follow:e, c:C, t:0, dur:0.8}); }
+    SFX.portal();
+    schedule(0.8, ()=>{
+      if(game.over||f.dead) return;
+      list.forEach((e,i)=>{
+        if(e.dead || allied(f,e)) return;
+        fx.push({type:'portal', x:e.x, y:e.y, c:C, t:0, dur:0.5, close:true});
+        const a=-Math.PI/2+(i-(list.length-1)/2)*0.9+rand(-0.15,0.15)+Math.PI;
+        e.x=f.x+Math.cos(a)*(f.r+e.r+55*S); e.y=f.y+Math.sin(a)*(f.r+e.r+55*S);
+        clampIn(e); if(game.map) collideObstacles(e);
+        e.vx*=0.2; e.vy*=0.2; e.slow=Math.max(e.slow||0,1.5);
+        fx.push({type:'portal', x:e.x, y:e.y, c:C, t:0, dur:0.5, close:true});
+        spark(e.x,e.y,C,10,180);
+      });
+      SFX.portal();
+      schedule(0.35, ()=>{
+        if(game.over||f.dead) return;
+        const R=f.r+95*S;
+        addRing(f.x,f.y,C,R,9*S,0.5); addRing(f.x,f.y,'#cfe0ff',R*0.65,4*S,0.35);
+        for(const e of aliveFoes(f)){ const d=dist(f.x,f.y,e.x,e.y); if(d<R+e.r) applyDamage(e,f,rage?8:6,(e.x-f.x)/Math.max(1,d)*420*S,(e.y-f.y)/Math.max(1,d)*420*S); }
+        game.shake=14; SFX.heavy();
+      });
+    });
+
+  } else if(kind==='reality'){
+    f.busy=0.9;
+    fx.push({type:'wave', x:f.x, y:f.y, c:C, t:0, dur:0.7, r:Math.hypot(W,H)});
+    let n=0;
+    game.bullets=game.bullets.filter(b=>{
+      if(b.owner && !b.owner.dead && b.owner!==f && !allied(f,b.owner)){
+        n++;
+        for(let i=0;i<3;i++) game.particles.push({x:b.x+rand(-6,6)*S,y:b.y+rand(-6,6)*S,vx:rand(-30,30),vy:rand(-70,-20),life:rand(0.5,0.9),t:0,color:Math.random()<0.5?'#ff8a80':'#ffd0cc',r:rand(2,4.5)});
+        return false;
+      }
+      return true;
+    });
+    if(n) floatText(f.x,f.y-f.r-30*S,ITX('bubbles'),C);
+    game.tint={color:'#4a0d0a',dur:0.9,t:0};
+    SFX.mirror();
+    const have=game.fighters.filter(x=>x.def.id==='illusion'&&!x.dead).length;
+    const want=Math.min(rage?3:2, 4-have);
+    for(let k=0;k<want;k++){
+      const a=rand(0,Math.PI*2);
+      let x=f.x+Math.cos(a)*(f.r+40*S), y=f.y+Math.sin(a)*(f.r+40*S);
+      x=Math.max(30*S,Math.min(W-30*S,x)); y=Math.max(30*S,Math.min(H-30*S,y));
+      fx.push({type:'glitch', x, y, c:C, t:0, dur:0.5});
+      schedule(0.4, ()=>{
+        if(game.over||f.dead) return;
+        const m=new Fighter(ILLUSION_DEF,x,y);
+        m.r=ILLUSION_DEF.radius*S; m.vx*=S; m.vy*=S;
+        m.minion=true; m.master=f; m.team=f.team; m.expireT=8; m.illusion=true;
+        clampIn(m); if(game.map) collideObstacles(m); game.fighters.push(m);
+        spark(m.x,m.y,C,12,200); addRing(m.x,m.y,C,36*S,3*S,0.35);
+      });
+    }
+
+  } else if(kind==='soul'){
+    const tg=pool.slice().sort((a,b)=>b.hp-a.hp)[0];
+    f.rooted=2.0; f.busy=2.2; f.vx=0; f.vy=0;
+    fx.push({type:'chain', f, e:tg, c:C, t:0, dur:2.0});
+    SFX.siphon();
+    for(let i=1;i<=5;i++) schedule(i*0.4, ()=>{
+      if(game.over||f.dead||tg.dead||allied(f,tg)) return;
+      const before=tg.hp;
+      applyDamage(tg,f,INF_TUNE.soulTick);
+      const took=Math.max(0,before-tg.hp);
+      if(took>0){ const h=Math.round(took*2); f.hp=Math.min(f.maxHp,f.hp+h); dmgNum(f.x,f.y-f.r-8,h,'#2ecc71'); }
+      // the soul is dragged toward him
+      const a=Math.atan2(f.y-tg.y,f.x-tg.x); tg.vx+=Math.cos(a)*90*S; tg.vy+=Math.sin(a)*90*S;
+      for(let j=0;j<4;j++) game.particles.push({x:tg.x+rand(-tg.r,tg.r)*0.6,y:tg.y+rand(-tg.r,tg.r)*0.6,vx:Math.cos(a)*rand(60,140),vy:Math.sin(a)*rand(60,140),life:rand(0.4,0.7),t:0,color:Math.random()<0.5?C:'#ffe2b8',r:rand(2,4)});
+    });
+
+  } else if(kind==='time'){
+    const dur=rage?1.8:1.4;
+    f.busy=1.4;
+    fx.push({type:'clock', x:f.x, y:f.y, c:C, t:0, dur:0.7, r:Math.hypot(W,H)*0.75});
+    game.tint={color:'#0c3a20',dur:dur,t:0};
+    SFX.mystic();
+    schedule(0.3, ()=>{
+      if(game.over||f.dead) return;
+      const hit=aliveFoes(f);
+      for(const e of hit){
+        e.stun=Math.max(e.stun||0,dur); e.vx*=0.1; e.vy*=0.1;
+        fx.push({type:'stopwatch', follow:e, c:C, t:0, dur:dur});
+        floatText(e.x,e.y-e.r-12,ITX('frozen'),C);
+      }
+      const tg=hit.filter(x=>!x.minion)[0]?pick():hit[0];
+      if(!tg) return;
+      schedule(0.45, ()=>{
+        if(game.over||f.dead||tg.dead) return;
+        addGhost(f);
+        const a=Math.atan2(f.y-tg.y,f.x-tg.x);
+        f.x=tg.x+Math.cos(a)*(tg.r+f.r+2*S); f.y=tg.y+Math.sin(a)*(tg.r+f.r+2*S);
+        clampIn(f); if(game.map) collideObstacles(f);
+        f.wAngle=a+Math.PI;
+        applyDamage(tg,f,7,-Math.cos(a)*380*S,-Math.sin(a)*380*S);
+        addRing(tg.x,tg.y,C,60*S,6*S,0.4); spark(tg.x,tg.y,C,14,240);
+        game.shake=12; SFX.heavy();
+      });
+    });
+
+  } else if(kind==='mind'){
+    const list=heroes.filter(e=>!(e.mindT>0));
+    f.busy=1.1; f.rooted=0.7; f.vx=0; f.vy=0;
+    const tg=(list.length?list:pool).slice().sort((a,b)=>(b.dmgDealt||0)-(a.dmgDealt||0))[0];
+    const a=Math.atan2(tg.y-f.y,tg.x-f.x); f.wAngle=a;
+    game.bossTele.push({kind:'line', x1:f.x,y1:f.y,x2:tg.x,y2:tg.y,w:18*S,t:0,dur:0.7,color:C});
+    SFX.aimLine();
+    schedule(0.7, ()=>{
+      if(game.over||f.dead||tg.dead||allied(f,tg)) return;
+      fx.push({type:'mindbeam', f, e:tg, c:C, t:0, dur:0.45});
+      const others=game.fighters.filter(x=>!x.dead && !x.minion && x!==tg && !x.def.boss && !allied(f,x));
+      if(others.length){     // only take control while the team still has someone else standing
+        tg.mindT=INF_TUNE.mind+(rage?1:0); tg.origTeam=tg.team; tg.team=f.team;
+        floatText(tg.x,tg.y-tg.r-14,ITX('controlled'),C);
+      } else {
+        applyDamage(tg,f,6); tg.stun=Math.max(tg.stun||0,1.6);
+        floatText(tg.x,tg.y-tg.r-14,'MIND CRUSH',C);
+      }
+      spark(tg.x,tg.y,C,16,220); addRing(tg.x,tg.y,C,46*S,4*S,0.4);
+      SFX.possess();
+    });
+  }
+}
+
+// once-per-fight passives, the mind-control timers and the stone bolts; called from the boss brain every frame
+function infTick(f,dt,alive){
+  const g=game, S=g.scale;
+  if(f.activeT>0) f.activeT-=dt;
+  // HP history for TIME REWIND
+  f.hpHist=f.hpHist||[]; f.hpHistT=(f.hpHistT||0)-dt;
+  if(f.hpHistT<=0){ f.hpHistT=0.5; f.hpHist.push({t:g.time,hp:f.hp}); while(f.hpHist.length && g.time-f.hpHist[0].t>6.2) f.hpHist.shift(); }
+  if(!f.rewound && f.hp>0 && f.hp<f.maxHp*0.4 && !g.over){
+    f.rewound=true;
+    const old=f.hpHist.length?f.hpHist[0].hp:f.hp;
+    const gain=Math.min(Math.max(0,old-f.hp), Math.round(f.maxHp*INF_TUNE.rewindCap));
+    if(gain>=5){
+      f.hp+=gain; dmgNum(f.x,f.y-f.r-8,Math.round(gain),'#2ecc71');
+      announceMega('TIME REWIND!',STONES[4].c);
+      g.infFx.push({type:'rewind', f, c:STONES[4].c, t:0, dur:1.3});
+      g.tint={color:'#0c3a20',dur:1.0,t:0}; game.slowmo=0.5;
+      floatText(f.x,f.y-f.r-30*S,ITX('rewound'),STONES[4].c);
+      f.activeStone=4; f.activeT=1.6; SFX.mystic(); SFX.doomIntro();
+    }
+  }
+  if(!f.snapped && f.hp>0 && f.hp<=f.maxHp*0.25 && !g.over){
+    f.snapped=true; f.busy=Math.max(f.busy,1.8); f.rooted=1.6; f.vx=0; f.vy=0;
+    f.activeStone=-1; f.activeT=2.2;
+    announceMega('THE SNAP!','#f5d90a');
+    SFX.snap(); g.slowmo=1.2;
+    g.whiteout={t:0, dur:1.3, hold:0.35};
+    schedule(1.0, ()=>{
+      if(g.over||f.dead) return;
+      for(const e of [...g.fighters]){
+        if(e.dead||e===f||allied(f,e)) continue;
+        for(let i=0;i<22;i++) g.particles.push({x:e.x+rand(-e.r,e.r),y:e.y+rand(-e.r,e.r),vx:rand(-25,25),vy:rand(-65,-15),life:rand(0.9,1.6),t:0,color:Math.random()<0.5?'#c9b8a6':'#8d99ae',r:rand(1.5,3),nf:true});
+        if(e.minion){ killFighter(e); continue; }
+        const loss=Math.floor(e.hp*INF_TUNE.snap);
+        if(loss>0){ e.hp-=loss; dmgNum(e.x,e.y-e.r-8,loss,'#f5d90a'); e.flash=0.3; }
+        floatText(e.x,e.y-e.r-12,T('snapped'),'#f5d90a');
+      }
+      g.shake=12;
+    });
+  }
+  // stone bolts between stones
+  if(!g.over && f.stun<=0 && f.frozen<=0 && f.busy<=0){
+    f.sbT=(f.sbT===undefined?1.4:f.sbT)-dt*(f.enraged?1.35:1);
+    if(f.sbT<=0){
+      let gn=null,gb=1e9;
+      for(const e of alive){ if(e===f||allied(f,e)||e.airborne>0) continue; const d=dist(f.x,f.y,e.x,e.y); if(d<gb){gb=d;gn=e;} }
+      if(gn){
+        f.sbT=INF_TUNE.boltEvery;
+        const a=Math.atan2(gn.y-f.y,gn.x-f.x), st=STONES[Math.floor(rand(0,6))];
+        g.bullets.push({x:f.x+Math.cos(a)*(f.r+12), y:f.y+Math.sin(a)*(f.r+12), vx:Math.cos(a)*360*S, vy:Math.sin(a)*360*S,
+          dmg:INF_TUNE.bolt, owner:f, type:'doombolt', color:st.c, life:2.2, rad:7*S});
+        SFX.mystic();
+      }
+    }
+  }
+}
+// mind-control timers run for everyone (a controlled hero keeps the timer even if the boss dies)
+function infMindTick(dt){
+  for(const e of game.fighters){
+    if(!(e.mindT>0)) continue;
+    e.mindT-=dt;
+    if(e.mindT<=0 || e.dead || game.over){
+      e.mindT=0; if(e.origTeam!==undefined){ e.team=e.origTeam; e.origTeam=undefined; }
+      if(!e.dead) floatText(e.x,e.y-e.r-12,ITX('freed'),'#ffffff');
+    }
+  }
+}
+
+/* ---- visuals ---- */
+function drawInfFloor(g,S){
+  if(!g.boss || !g.boss.def.infinity) return;
+  const cx=W/2, cy=H/2, R=Math.min(W,H)*0.34;
+  ctx.save();
+  ctx.globalAlpha=0.07; ctx.strokeStyle='#6a3fa0'; ctx.lineWidth=3*S;
+  ctx.beginPath(); ctx.arc(cx,cy,R,0,Math.PI*2); ctx.stroke();
+  ctx.beginPath(); ctx.arc(cx,cy,R*0.82,0,Math.PI*2); ctx.stroke();
+  for(let i=0;i<6;i++){                     // six stone glyphs around the floor circle
+    const a=-Math.PI/2+i*Math.PI/3+g.time*0.05;
+    const x=cx+Math.cos(a)*R*0.91, y=cy+Math.sin(a)*R*0.91;
+    ctx.globalAlpha=0.16+0.06*Math.sin(g.time*1.5+i); ctx.fillStyle=STONES[i].c;
+    ctx.beginPath(); ctx.arc(x,y,9*S,0,Math.PI*2); ctx.fill();
+  }
+  ctx.restore(); ctx.globalAlpha=1;
+}
+function drawInfFx(g,S){
+  for(const d of g.infFx){
+    const k=Math.min(1,d.t/d.dur), fade=1-k;
+    if(d.type==='orb'){
+      const f=d.f; if(f.dead) continue;
+      const hx=f.x+Math.cos(f.wAngle)*(f.r+30*S), hy=f.y+Math.sin(f.wAngle)*(f.r+30*S);
+      const rr=(10+38*k)*S;
+      ctx.globalAlpha=0.3; ctx.fillStyle=d.c; ctx.beginPath(); ctx.arc(hx,hy,rr*1.6,0,Math.PI*2); ctx.fill();
+      ctx.globalAlpha=0.85; ctx.beginPath(); ctx.arc(hx,hy,rr,0,Math.PI*2); ctx.fill();
+      ctx.globalAlpha=0.9; ctx.fillStyle='#f3d9ff'; ctx.beginPath(); ctx.arc(hx,hy,rr*0.45,0,Math.PI*2); ctx.fill();
+      for(let i=0;i<10;i++){ const aa=i*0.63+g.time*6, r2=(1-k)*90*S+rr; ctx.globalAlpha=0.7; ctx.fillStyle=d.c; ctx.beginPath(); ctx.arc(hx+Math.cos(aa)*r2,hy+Math.sin(aa)*r2,2.6*S,0,Math.PI*2); ctx.fill(); }
+    } else if(d.type==='nova'){
+      ctx.globalAlpha=0.35*fade; ctx.fillStyle=d.c;
+      ctx.beginPath(); ctx.arc(d.x,d.y,d.r*(0.4+0.6*k),0,Math.PI*2); ctx.fill();
+    } else if(d.type==='portal'){
+      const x=d.follow?d.follow.x:d.x, y=d.follow?d.follow.y:d.y; if(d.follow&&d.follow.dead) continue;
+      const rr=(d.close?(1-k):Math.min(1,k*1.6))*34*S;
+      ctx.save(); ctx.translate(x,y); ctx.rotate(g.time*4);
+      ctx.globalAlpha=0.35; ctx.fillStyle='#0a1a4a'; ctx.beginPath(); ctx.ellipse(0,0,rr,rr*0.75,0,0,Math.PI*2); ctx.fill();
+      ctx.globalAlpha=0.95; ctx.strokeStyle=d.c; ctx.lineWidth=3.5*S; ctx.setLineDash([7*S,5*S]);
+      ctx.beginPath(); ctx.ellipse(0,0,rr,rr*0.75,0,0,Math.PI*2); ctx.stroke(); ctx.setLineDash([]);
+      ctx.strokeStyle='#cfe0ff'; ctx.lineWidth=1.5*S; ctx.beginPath(); ctx.ellipse(0,0,rr*0.6,rr*0.45,0,0,Math.PI*2); ctx.stroke();
+      ctx.restore();
+    } else if(d.type==='wave'){
+      ctx.globalAlpha=0.5*fade; ctx.strokeStyle=d.c; ctx.lineWidth=14*S*fade+2*S;
+      ctx.beginPath(); ctx.arc(d.x,d.y,d.r*k,0,Math.PI*2); ctx.stroke();
+      ctx.globalAlpha=0.25*fade; ctx.strokeStyle='#ffb3ad'; ctx.lineWidth=4*S;
+      ctx.beginPath(); ctx.arc(d.x,d.y,d.r*k*0.85,0,Math.PI*2); ctx.stroke();
+    } else if(d.type==='glitch'){
+      for(let i=0;i<6;i++){ ctx.globalAlpha=0.6*fade; ctx.fillStyle=i%2?d.c:'#1b1b1b';
+        ctx.fillRect(d.x+rand(-30,30)*S, d.y+rand(-26,26)*S, rand(10,34)*S, rand(2,5)*S); }
+    } else if(d.type==='chain'){
+      const f=d.f, e=d.e; if(f.dead||e.dead) continue;
+      const n=14; ctx.globalAlpha=0.9; ctx.strokeStyle=d.c; ctx.lineWidth=4*S;
+      ctx.beginPath();
+      for(let i=0;i<=n;i++){ const u=i/n, wob=Math.sin(u*Math.PI*4+g.time*14)*7*S*Math.sin(u*Math.PI);
+        const x=f.x+(e.x-f.x)*u + (-(e.y-f.y))/Math.max(1,dist(f.x,f.y,e.x,e.y))*wob, y=f.y+(e.y-f.y)*u + ((e.x-f.x))/Math.max(1,dist(f.x,f.y,e.x,e.y))*wob;
+        if(i) ctx.lineTo(x,y); else ctx.moveTo(x,y); }
+      ctx.stroke();
+      ctx.globalAlpha=0.45+0.25*Math.sin(g.time*12); ctx.fillStyle=d.c;
+      ctx.beginPath(); ctx.arc(e.x,e.y,e.r+8*S,0,Math.PI*2); ctx.fill();
+      // the soul leaving the body
+      ctx.globalAlpha=0.75; ctx.fillStyle='#ffe2b8';
+      const sx=e.x+(f.x-e.x)*k*0.5, sy=e.y+(f.y-e.y)*k*0.5;
+      ctx.beginPath(); ctx.arc(sx,sy,e.r*0.45,0,Math.PI*2); ctx.fill();
+    } else if(d.type==='clock'){
+      const R=d.r*Math.min(1,k*1.4);
+      ctx.globalAlpha=0.5*fade; ctx.strokeStyle=d.c; ctx.lineWidth=6*S;
+      ctx.beginPath(); ctx.arc(d.x,d.y,R,0,Math.PI*2); ctx.stroke();
+      ctx.lineWidth=3*S;
+      for(let i=0;i<12;i++){ const a=i*Math.PI/6; ctx.beginPath(); ctx.moveTo(d.x+Math.cos(a)*R*0.9,d.y+Math.sin(a)*R*0.9); ctx.lineTo(d.x+Math.cos(a)*R,d.y+Math.sin(a)*R); ctx.stroke(); }
+      const ha=-Math.PI/2+k*Math.PI*4;
+      ctx.lineWidth=5*S; ctx.beginPath(); ctx.moveTo(d.x,d.y); ctx.lineTo(d.x+Math.cos(ha)*R*0.8,d.y+Math.sin(ha)*R*0.8); ctx.stroke();
+    } else if(d.type==='stopwatch'){
+      const e=d.follow; if(e.dead) continue;
+      const R=e.r+10*S;
+      ctx.globalAlpha=0.85; ctx.strokeStyle=d.c; ctx.lineWidth=3*S;
+      ctx.beginPath(); ctx.arc(e.x,e.y,R,0,Math.PI*2); ctx.stroke();
+      for(let i=0;i<12;i++){ const a=i*Math.PI/6; ctx.beginPath(); ctx.moveTo(e.x+Math.cos(a)*(R-4*S),e.y+Math.sin(a)*(R-4*S)); ctx.lineTo(e.x+Math.cos(a)*R,e.y+Math.sin(a)*R); ctx.stroke(); }
+      const ha=-Math.PI/2+k*Math.PI*2*0.25;   // the hand barely moves: time is stopped
+      ctx.lineWidth=2.5*S; ctx.beginPath(); ctx.moveTo(e.x,e.y); ctx.lineTo(e.x+Math.cos(ha)*R*0.8,e.y+Math.sin(ha)*R*0.8); ctx.stroke();
+      ctx.globalAlpha=0.18; ctx.fillStyle=d.c; ctx.beginPath(); ctx.arc(e.x,e.y,R,0,Math.PI*2); ctx.fill();
+    } else if(d.type==='mindbeam'){
+      const f=d.f, e=d.e; if(f.dead||e.dead) continue;
+      const hx=f.x+Math.cos(f.wAngle)*(f.r+30*S), hy=f.y+Math.sin(f.wAngle)*(f.r+30*S);
+      ctx.globalAlpha=0.35*fade; ctx.strokeStyle=d.c; ctx.lineWidth=18*S; ctx.lineCap='round';
+      ctx.beginPath(); ctx.moveTo(hx,hy); ctx.lineTo(e.x,e.y); ctx.stroke();
+      ctx.globalAlpha=0.95*fade; ctx.strokeStyle='#fffbe0'; ctx.lineWidth=5*S;
+      ctx.beginPath(); ctx.moveTo(hx,hy); ctx.lineTo(e.x,e.y); ctx.stroke();
+    } else if(d.type==='rewind'){
+      const f=d.f; if(f.dead) continue;
+      for(let i=0;i<3;i++){
+        const R=f.r+(14+i*18)*S, a0=-g.time*9-i;
+        ctx.globalAlpha=0.7*fade; ctx.strokeStyle=d.c; ctx.lineWidth=(4-i)*S;
+        ctx.beginPath(); ctx.arc(f.x,f.y,R,a0,a0+Math.PI*1.4); ctx.stroke();
+        const ex=f.x+Math.cos(a0)*R, ey=f.y+Math.sin(a0)*R;   // arrowhead pointing backwards
+        ctx.beginPath(); ctx.moveTo(ex,ey); ctx.lineTo(ex+Math.cos(a0+2.4)*8*S,ey+Math.sin(a0+2.4)*8*S); ctx.stroke();
+      }
+    } else if(d.type==='stoneflare'){
+      const f=d.f; if(f.dead) continue;
+      ctx.globalAlpha=0.5*fade; ctx.strokeStyle=d.c; ctx.lineWidth=6*S;
+      ctx.beginPath(); ctx.arc(f.x,f.y,f.r+(8+30*k)*S,0,Math.PI*2); ctx.stroke();
+    }
+  }
+  ctx.globalAlpha=1; ctx.lineCap='round';
+  // mind-controlled heroes: a yellow halo and a crown of light
+  for(const e of g.fighters){
+    if(!(e.mindT>0) || e.dead) continue;
+    const C=STONES[5].c;
+    ctx.globalAlpha=0.5+0.25*Math.sin(g.time*10); ctx.strokeStyle=C; ctx.lineWidth=4*S;
+    ctx.beginPath(); ctx.arc(e.x,e.y,e.r+7*S,0,Math.PI*2); ctx.stroke();
+    ctx.globalAlpha=0.9; ctx.fillStyle=C;
+    for(let i=0;i<3;i++){ const a=-Math.PI/2+(i-1)*0.5; ctx.beginPath(); ctx.arc(e.x+Math.cos(a)*(e.r+14*S),e.y+Math.sin(a)*(e.r+14*S),3*S,0,Math.PI*2); ctx.fill(); }
+  }
+  ctx.globalAlpha=1;
+}
+// body art: Infinity Tyranox (gold armour) and his red illusions
+function drawInfBody(f,S){
+  const g=game;
+  if(f.def.infinity){
+    // stones orbit him once enraged
+    if(f.enraged){
+      for(let i=0;i<6;i++){
+        const a=g.time*1.6+i*Math.PI/3, x=f.x+Math.cos(a)*(f.r+22*S), y=f.y+Math.sin(a)*(f.r+22*S);
+        ctx.globalAlpha=0.35; ctx.fillStyle=STONES[i].c; ctx.beginPath(); ctx.arc(x,y,9*S,0,Math.PI*2); ctx.fill();
+        ctx.globalAlpha=1; ctx.strokeStyle='#1b1b1b'; ctx.lineWidth=1.6*S; ctx.beginPath(); ctx.arc(x,y,5*S,0,Math.PI*2); ctx.fill(); ctx.stroke();
+      }
+    }
+    const R=f.r, x=f.x, y=f.y, gold='#c9a227', goldHi='#f1d878', ink='#1b1b1b';
+    // darker lower face for depth
+    ctx.globalAlpha=0.22; ctx.fillStyle='#2a1140';
+    ctx.beginPath(); ctx.arc(x,y,R,0.1,Math.PI-0.1); ctx.fill(); ctx.globalAlpha=1;
+    // gold helmet dome with a rim
+    ctx.fillStyle=gold; ctx.strokeStyle=ink; ctx.lineWidth=2.4*S;
+    ctx.beginPath(); ctx.arc(x,y,R*0.98,Math.PI*1.07,Math.PI*1.93); ctx.arc(x,y-R*0.1,R*0.8,Math.PI*1.9,Math.PI*1.1,true); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle=goldHi; ctx.lineWidth=2*S;
+    ctx.beginPath(); ctx.arc(x,y,R*0.9,Math.PI*1.2,Math.PI*1.45); ctx.stroke();
+    // swept crest fins
+    for(const sd of [-1,1]){
+      ctx.fillStyle=gold; ctx.strokeStyle=ink; ctx.lineWidth=2.2*S;
+      ctx.beginPath(); ctx.moveTo(x+sd*R*0.4,y-R*0.86); ctx.quadraticCurveTo(x+sd*R*0.78,y-R*1.12,x+sd*R*0.92,y-R*1.42); ctx.quadraticCurveTo(x+sd*R*0.98,y-R*0.98,x+sd*R*0.72,y-R*0.66); ctx.closePath(); ctx.fill(); ctx.stroke();
+    }
+    // heavy brow and glowing eyes (they take the colour of the stone he is using)
+    const eyeC = f.activeT>0 && f.activeStone>=0 ? STONES[f.activeStone].c : (f.enraged?'#ffd23f':'#fff3b0');
+    ctx.strokeStyle=ink; ctx.lineWidth=4.5*S; ctx.lineCap='round';
+    for(const sd of [-1,1]){ ctx.beginPath(); ctx.moveTo(x+sd*R*0.58,y-R*0.34); ctx.lineTo(x+sd*R*0.1,y-R*0.16); ctx.stroke(); }
+    for(const sd of [-1,1]){
+      ctx.globalAlpha=0.45; ctx.fillStyle=eyeC;
+      ctx.beginPath(); ctx.ellipse(x+sd*R*0.32,y-R*0.08,R*0.24,R*0.13,sd*0.28,0,Math.PI*2); ctx.fill();
+      ctx.globalAlpha=1; ctx.fillStyle=eyeC; ctx.strokeStyle=ink; ctx.lineWidth=1.8*S;
+      ctx.beginPath(); ctx.ellipse(x+sd*R*0.32,y-R*0.08,R*0.15,R*0.065,sd*0.28,0,Math.PI*2); ctx.fill(); ctx.stroke();
+    }
+    // stern mouth and the famous chin grooves
+    ctx.strokeStyle=ink; ctx.lineWidth=2.6*S;
+    ctx.beginPath(); ctx.moveTo(x-R*0.22,y+R*0.3); ctx.quadraticCurveTo(x,y+R*0.25,x+R*0.22,y+R*0.3); ctx.stroke();
+    ctx.lineWidth=2*S; ctx.strokeStyle='rgba(27,27,27,0.7)';
+    for(const dx of [-0.16,-0.055,0.055,0.16]){ ctx.beginPath(); ctx.moveTo(x+R*dx,y+R*0.44); ctx.lineTo(x+R*dx*1.15,y+R*0.7); ctx.stroke(); }
+    // gold collar
+    ctx.strokeStyle=ink; ctx.lineWidth=R*0.2; ctx.lineCap='butt';
+    ctx.beginPath(); ctx.arc(x,y,R*0.9,Math.PI*0.22,Math.PI*0.78); ctx.stroke();
+    ctx.strokeStyle=gold; ctx.lineWidth=R*0.13;
+    ctx.beginPath(); ctx.arc(x,y,R*0.9,Math.PI*0.23,Math.PI*0.77); ctx.stroke();
+    ctx.lineCap='round';
+  }
+  if(f.def.id==='illusion'){
+    ctx.globalAlpha=0.28+0.12*Math.sin(g.time*18+f.x); ctx.fillStyle='#e2382f';
+    ctx.beginPath(); ctx.arc(f.x,f.y,f.r,0,Math.PI*2); ctx.fill(); ctx.globalAlpha=1;
+    for(let i=0;i<3;i++){ ctx.globalAlpha=0.5; ctx.fillStyle=i%2?'#ff8a80':'#1b1b1b'; ctx.fillRect(f.x+rand(-f.r,f.r*0.4),f.y+rand(-f.r,f.r),rand(6,f.r*0.9),rand(1.5,3.5)*S); }
+    ctx.globalAlpha=1;
+  }
+}
+
 /* ---- Doom's spell visuals ---- */
 function zapLine(x1,y1,x2,y2,col,w,jit){
   const d=Math.hypot(x2-x1,y2-y1), n=Math.max(3,Math.floor(d/(14*game.scale)));
@@ -1164,7 +1595,7 @@ function renderInfo(){
       <p><b style="color:#00a878">💥 ${inf.sup[0]}:</b> ${inf.sup[1][LANG]}</p>`;
     list.appendChild(c);
   });
-  for(const [bd,bi] of [[BOSS_DEF,BOSS_INFO],[DOOM_DEF,DOOM_INFO]]){
+  for(const [bd,bi] of [[BOSS_DEF,BOSS_INFO],[DOOM_DEF,DOOM_INFO],[INF_DEF,INF_INFO]]){
     const bc=document.createElement('div'); bc.className='icard'; bc.style.borderColor=bd.accent;
     bc.innerHTML=`<h3><span class="idot" style="background:${bd.color}"></span>${bd.name} 👹</h3>
       <div class="istats">${bi.stats[LANG]}</div><p>${bi.desc[LANG]}</p>`;
@@ -1795,7 +2226,7 @@ function startGame(roster){
   if(bossMode){
     const hx=[0.32,0.5,0.68];
     fighters.forEach((ft,k)=>{ ft.team=0; ft.x=W*hx[k%3]; ft.y=H*0.86; });
-    const bkey = selectedBoss==='random' ? (Math.random()<0.5?'colossus':'doom') : selectedBoss;
+    const bkeys=Object.keys(BOSS_DEFS), bkey = selectedBoss==='random' ? bkeys[Math.floor(Math.random()*bkeys.length)] : selectedBoss;
     const BD=BOSS_DEFS[bkey];
     boss=new Fighter(BD,W/2,H*0.2);
     boss.r=BD.radius*scale; boss.vx*=scale; boss.vy*=scale;
@@ -1804,7 +2235,7 @@ function startGame(roster){
   }
 
   game={
-    roster, fighters, scale, teamMode, bossMode, boss, map:null, bossTele:[], souls:[], implodes:[], doomFx:[], scorch:[], cZones:[],
+    roster, fighters, scale, teamMode, bossMode, boss, map:null, bossTele:[], souls:[], implodes:[], doomFx:[], infFx:[], scorch:[], cZones:[],
     hasTyranox: fighters.some(ft=>ft.def.id==='tyranox'),
     worldStones:[], stonePool:[0,1,2,3,4,5], stoneT:5, whiteout:null,
     bullets:[], particles:[], dmgNums:[], trails:[], pickups:[],
@@ -3181,6 +3612,9 @@ function update(dt){
   g.implodes=g.implodes.filter(im=>im.t<im.dur);
   for(const d of g.doomFx) d.t+=dt;
   g.doomFx=g.doomFx.filter(d=>d.t<d.dur);
+  for(const d of g.infFx) d.t+=dt;
+  g.infFx=g.infFx.filter(d=>d.t<d.dur);
+  infMindTick(dt);
   for(const sc of g.scorch) sc.t+=dt;
   g.scorch=g.scorch.filter(sc=>sc.t<sc.dur);
   for(const bt of g.bossTele) bt.t+=dt;
@@ -3590,7 +4024,12 @@ function update(dt){
       if(f.shieldT>0) f.shieldT-=dt;
       if(!f.enraged && f.hp<f.maxHp*0.5){
         f.enraged=true; f.moveMul=0.9;
-        if(f.def.doom){
+        if(f.def.infinity){
+          announceMega(ITX('allStones'),'#b13cf0');
+          game.tint={color:'#2a0d3a',dur:1.6,t:0};
+          for(let i=0;i<6;i++) addRing(f.x,f.y,STONES[i].c,f.r*(2+i*0.35),6*S,0.6+i*0.08);
+          game.shake=14; SFX.bossRoar(); SFX.stoneSeat();
+        } else if(f.def.doom){
           f.shieldT=4;
           announceMega(T('forceField'),'#39ff6a');
           game.tint={color:'#0d3a18',dur:1.6,t:0};
@@ -3602,9 +4041,10 @@ function update(dt){
         }
       }
       if(f.enraged && Math.random()<dt*16){
-        const c=f.def.doom?(Math.random()<0.5?'#39ff6a':'#eafff0'):(Math.random()<0.5?'#ff3b1f':'#ffb347');
+        const c=f.def.infinity?STONES[Math.floor(rand(0,6))].c:f.def.doom?(Math.random()<0.5?'#39ff6a':'#eafff0'):(Math.random()<0.5?'#ff3b1f':'#ffb347');
         g.particles.push({x:f.x+rand(-f.r,f.r),y:f.y+rand(-f.r*0.5,f.r),vx:rand(-20,20),vy:rand(-90,-40),life:rand(0.3,0.6),t:0,color:c,r:rand(2,4)});
       }
+      if(f.def.infinity) infTick(f,dt,alive);
       // Doom's eldritch bolts between spells
       if(f.def.doom && !g.over && f.stun<=0 && f.frozen<=0 && f.busy<=0){
         f.dbT=(f.dbT===undefined?1.2:f.dbT)-dt*(f.enraged?1.4:1);
@@ -3623,11 +4063,13 @@ function update(dt){
       if(!g.over && f.stun<=0 && f.frozen<=0){
         f.bossT-=dt;
         if(f.bossT<=0 && f.busy<=0){
-          const moves = f.def.doom
+          const moves = f.def.infinity
+            ? (f.enraged?INF_TUNE.movesRage:INF_TUNE.moves)
+            : f.def.doom
             ? (f.enraged?['blast','rain','teleport','field','siphon','bots','rain']:['blast','teleport','field','bots','siphon'])
             : (f.enraged?['slam','barrage','charge','summon','barrage']:['slam','barrage','charge']);
-          (f.def.doom?doomAttack:bossAttack)(f, moves[f.bossSeq++ % moves.length]);
-          f.bossT=f.enraged?2.5:3.3;
+          (f.def.infinity?infAttack:f.def.doom?doomAttack:bossAttack)(f, moves[f.bossSeq++ % moves.length]);
+          f.bossT=f.def.infinity?(f.enraged?INF_TUNE.everyRage:INF_TUNE.every):(f.enraged?2.5:3.3);
         }
       }
     }
@@ -4348,6 +4790,7 @@ function draw(){
   }
   if(g.map) drawBossMap(g,S);
   drawDoomFloor(g,S);
+  drawInfFloor(g,S);
   drawCustomFx(g,S);
 
   /* fire trails */
@@ -4547,14 +4990,15 @@ function draw(){
       continue;
     }
     if(b.type==='doombolt'){
-      ctx.globalAlpha=0.4; ctx.strokeStyle='#39ff6a'; ctx.lineWidth=b.rad*1.1; ctx.lineCap='round';
+      const BC=b.color||'#39ff6a';
+      ctx.globalAlpha=0.4; ctx.strokeStyle=BC; ctx.lineWidth=b.rad*1.1; ctx.lineCap='round';
       ctx.beginPath(); ctx.moveTo(b.x-b.vx*0.06,b.y-b.vy*0.06); ctx.lineTo(b.x,b.y); ctx.stroke();
-      ctx.globalAlpha=0.35; ctx.fillStyle='#39ff6a';
+      ctx.globalAlpha=0.35; ctx.fillStyle=BC;
       ctx.beginPath(); ctx.arc(b.x,b.y,b.rad*1.7,0,Math.PI*2); ctx.fill();
       ctx.globalAlpha=1; ctx.fillStyle='#eafff0'; ctx.strokeStyle='#0d3a18'; ctx.lineWidth=1.6*S;
       ctx.beginPath(); ctx.arc(b.x,b.y,b.rad,0,Math.PI*2); ctx.fill(); ctx.stroke();
       ctx.globalAlpha=0.8;
-      for(let i=0;i<2;i++){ const aa=rand(0,Math.PI*2); zapLine(b.x,b.y,b.x+Math.cos(aa)*b.rad*2.4,b.y+Math.sin(aa)*b.rad*2.4,'#39ff6a',1.2*S,3*S); }
+      for(let i=0;i<2;i++){ const aa=rand(0,Math.PI*2); zapLine(b.x,b.y,b.x+Math.cos(aa)*b.rad*2.4,b.y+Math.sin(aa)*b.rad*2.4,BC,1.2*S,3*S); }
       ctx.globalAlpha=1;
       continue;
     }
@@ -5060,6 +5504,7 @@ function draw(){
       ctx.closePath(); ctx.fill(); ctx.stroke();
     }
     if(f.def.bot) drawBotFace(f,S);
+    if(f.def.infinity || f.def.id==='illusion') drawInfBody(f,S);
     // DOCTOR DOOM: green hood, iron mask, glowing eye slits, force field
     if(f.def.doom){
       if(f.shieldT>0){
@@ -5236,7 +5681,7 @@ function draw(){
       }
     }
     // Tyranox: golden helmet ridges + chin plate
-    if(f.def.id==='tyranox'){
+    if(f.def.id==='tyranox' || f.def.id==='illusion'){
       ctx.strokeStyle='#c9a227'; ctx.lineWidth=3*S; ctx.lineCap='round';
       // twin swept crown ridges
       ctx.beginPath(); ctx.arc(f.x,f.y,f.r*0.92,-Math.PI*0.82,-Math.PI*0.55); ctx.stroke();
@@ -5519,6 +5964,7 @@ function draw(){
     ctx.globalAlpha=1;
   }
   drawDoomFx(g,S);
+  drawInfFx(g,S);
   /* boss telegraphs */
   for(const t of g.bossTele){
     const k=Math.min(1,t.t/t.dur), pulse=0.5+0.5*Math.sin(g.time*24);
@@ -5884,6 +6330,61 @@ function drawRebellion(f,S,a,dtOn,inHand){
   ctx.beginPath(); ctx.moveTo(17*S,0); ctx.lineTo(L*0.85,0); ctx.stroke();
   ctx.restore();
 }
+function drawGauntletArt(f,S,L,all){
+    const gold='#c9a227', goldHi='#f1d878', goldSh='#8a6d14', gline='#3a2f10';
+    ctx.lineJoin='round';
+    // tapered forearm cuff
+    ctx.fillStyle=gold; ctx.strokeStyle=gline; ctx.lineWidth=2*S;
+    ctx.beginPath();
+    ctx.moveTo(0,-6*S); ctx.lineTo(L-9*S,-8.5*S); ctx.lineTo(L-9*S,8.5*S); ctx.lineTo(0,6*S);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    // brushed-metal highlight / shadow bands
+    ctx.strokeStyle=goldHi; ctx.lineWidth=1.6*S;
+    ctx.beginPath(); ctx.moveTo(2*S,-4.5*S); ctx.lineTo(L-11*S,-6*S); ctx.stroke();
+    ctx.strokeStyle=goldSh;
+    ctx.beginPath(); ctx.moveTo(2*S,4.5*S); ctx.lineTo(L-11*S,6*S); ctx.stroke();
+    // wrist ridge plate
+    ctx.fillStyle=goldSh;
+    ctx.fillRect(L-10*S,-9*S,2.6*S,18*S); ctx.strokeRect(L-10*S,-9*S,2.6*S,18*S);
+    // fist mass
+    ctx.fillStyle=gold; ctx.strokeStyle=gline; ctx.lineWidth=2.2*S;
+    ctx.beginPath(); ctx.ellipse(L+2*S,0,11*S,10*S,0,0,Math.PI*2); ctx.fill(); ctx.stroke();
+    // knuckle ridge plates
+    ctx.strokeStyle=goldSh; ctx.lineWidth=1.8*S;
+    for(const ky of [-6.5,-2.2,2.2,6.5]){
+      ctx.beginPath(); ctx.arc(L+9*S,ky*S,2.6*S,-Math.PI/2,Math.PI/2); ctx.stroke();
+    }
+    // thumb plate
+    ctx.fillStyle=gold;
+    ctx.beginPath(); ctx.ellipse(L-2*S,9*S,4.5*S,3.2*S,0.5,0,Math.PI*2); ctx.fill(); ctx.stroke();
+    // top sheen
+    ctx.strokeStyle=goldHi; ctx.lineWidth=1.8*S;
+    ctx.beginPath(); ctx.arc(L+1*S,-2*S,8.5*S,-2.4,-0.9); ctx.stroke();
+    // six stone sockets — stones seat in as they're collected
+    const sockOff=[[8.5,-6.5],[9.5,-2.2],[9.5,2.2],[8.5,6.5],[-1,0],[-2,9]];
+    STONES.forEach((stn,i)=>{
+      const sx=L+sockOff[i][0]*S, sy=sockOff[i][1]*S;
+      // recessed empty socket
+      ctx.fillStyle='#5c470e';
+      ctx.beginPath(); ctx.arc(sx,sy,2.6*S,0,Math.PI*2); ctx.fill();
+      ctx.strokeStyle=gline; ctx.lineWidth=1.1*S;
+      ctx.beginPath(); ctx.arc(sx,sy,2.6*S,0,Math.PI*2); ctx.stroke();
+      if(all || f.hasStone(stn.k)){
+        const hot=all && f.activeT>0 && (f.activeStone===i || f.activeStone===-1);
+        if(hot){ ctx.globalAlpha=0.35+0.25*Math.sin(performance.now()/70); ctx.fillStyle=stn.c; ctx.beginPath(); ctx.arc(sx,sy,8*S,0,Math.PI*2); ctx.fill(); ctx.globalAlpha=1; }
+        // living glow
+        ctx.globalAlpha=0.45+0.2*Math.sin(performance.now()/200+i*1.3);
+        ctx.fillStyle=stn.c;
+        ctx.beginPath(); ctx.arc(sx,sy,4.6*S,0,Math.PI*2); ctx.fill();
+        ctx.globalAlpha=1;
+        // seated jewel + glint
+        ctx.fillStyle=stn.c;
+        ctx.beginPath(); ctx.arc(sx,sy,2.2*S,0,Math.PI*2); ctx.fill();
+        ctx.fillStyle='rgba(255,255,255,0.9)';
+        ctx.beginPath(); ctx.arc(sx-0.7*S,sy-0.7*S,0.7*S,0,Math.PI*2); ctx.fill();
+      }
+    });
+  }
 function drawWeapon(f,S,angOverride){
   const a=(angOverride!==undefined)?angOverride:f.wAngle, L=f.wLenNow*S;
   const bx=f.x+Math.cos(a)*f.r, by=f.y+Math.sin(a)*f.r;
@@ -5892,6 +6393,7 @@ function drawWeapon(f,S,angOverride){
   ctx.lineJoin='round'; ctx.lineCap='round';
   const id=f.def.id;
 
+  if(id==='infinity'||id==='illusion'){ const k=id==='infinity'?1.9:1.1; ctx.scale(k,k); drawGauntletArt(f,S,L/k,true); ctx.restore(); return; }
   if(f.def.bot){ drawBotWeapon(f,S,L); }
   else if(id==='blade'){
     // sword: blade + crossguard
@@ -6018,59 +6520,7 @@ function drawWeapon(f,S,angOverride){
     ctx.fillStyle='#ffffff';
     ctx.beginPath(); ctx.arc(L-1.5*S,-1.5*S,1.8*S,0,Math.PI*2); ctx.fill();
   }
-  else if(id==='tyranox'){
-    const gold='#c9a227', goldHi='#f1d878', goldSh='#8a6d14', gline='#3a2f10';
-    ctx.lineJoin='round';
-    // tapered forearm cuff
-    ctx.fillStyle=gold; ctx.strokeStyle=gline; ctx.lineWidth=2*S;
-    ctx.beginPath();
-    ctx.moveTo(0,-6*S); ctx.lineTo(L-9*S,-8.5*S); ctx.lineTo(L-9*S,8.5*S); ctx.lineTo(0,6*S);
-    ctx.closePath(); ctx.fill(); ctx.stroke();
-    // brushed-metal highlight / shadow bands
-    ctx.strokeStyle=goldHi; ctx.lineWidth=1.6*S;
-    ctx.beginPath(); ctx.moveTo(2*S,-4.5*S); ctx.lineTo(L-11*S,-6*S); ctx.stroke();
-    ctx.strokeStyle=goldSh;
-    ctx.beginPath(); ctx.moveTo(2*S,4.5*S); ctx.lineTo(L-11*S,6*S); ctx.stroke();
-    // wrist ridge plate
-    ctx.fillStyle=goldSh;
-    ctx.fillRect(L-10*S,-9*S,2.6*S,18*S); ctx.strokeRect(L-10*S,-9*S,2.6*S,18*S);
-    // fist mass
-    ctx.fillStyle=gold; ctx.strokeStyle=gline; ctx.lineWidth=2.2*S;
-    ctx.beginPath(); ctx.ellipse(L+2*S,0,11*S,10*S,0,0,Math.PI*2); ctx.fill(); ctx.stroke();
-    // knuckle ridge plates
-    ctx.strokeStyle=goldSh; ctx.lineWidth=1.8*S;
-    for(const ky of [-6.5,-2.2,2.2,6.5]){
-      ctx.beginPath(); ctx.arc(L+9*S,ky*S,2.6*S,-Math.PI/2,Math.PI/2); ctx.stroke();
-    }
-    // thumb plate
-    ctx.fillStyle=gold;
-    ctx.beginPath(); ctx.ellipse(L-2*S,9*S,4.5*S,3.2*S,0.5,0,Math.PI*2); ctx.fill(); ctx.stroke();
-    // top sheen
-    ctx.strokeStyle=goldHi; ctx.lineWidth=1.8*S;
-    ctx.beginPath(); ctx.arc(L+1*S,-2*S,8.5*S,-2.4,-0.9); ctx.stroke();
-    // six stone sockets — stones seat in as they're collected
-    const sockOff=[[8.5,-6.5],[9.5,-2.2],[9.5,2.2],[8.5,6.5],[-1,0],[-2,9]];
-    STONES.forEach((stn,i)=>{
-      const sx=L+sockOff[i][0]*S, sy=sockOff[i][1]*S;
-      // recessed empty socket
-      ctx.fillStyle='#5c470e';
-      ctx.beginPath(); ctx.arc(sx,sy,2.6*S,0,Math.PI*2); ctx.fill();
-      ctx.strokeStyle=gline; ctx.lineWidth=1.1*S;
-      ctx.beginPath(); ctx.arc(sx,sy,2.6*S,0,Math.PI*2); ctx.stroke();
-      if(f.hasStone(stn.k)){
-        // living glow
-        ctx.globalAlpha=0.45+0.2*Math.sin(performance.now()/200+i*1.3);
-        ctx.fillStyle=stn.c;
-        ctx.beginPath(); ctx.arc(sx,sy,4.6*S,0,Math.PI*2); ctx.fill();
-        ctx.globalAlpha=1;
-        // seated jewel + glint
-        ctx.fillStyle=stn.c;
-        ctx.beginPath(); ctx.arc(sx,sy,2.2*S,0,Math.PI*2); ctx.fill();
-        ctx.fillStyle='rgba(255,255,255,0.9)';
-        ctx.beginPath(); ctx.arc(sx-0.7*S,sy-0.7*S,0.7*S,0,Math.PI*2); ctx.fill();
-      }
-    });
-  }
+  else if(id==='tyranox'){ drawGauntletArt(f,S,L,false); }
   else if(id==='unmei'){
     ctx.strokeStyle='#1b1b1b'; ctx.lineWidth=5*S; ctx.lineCap='round';
     ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(L-4*S,0); ctx.stroke();
