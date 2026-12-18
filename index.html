@@ -393,6 +393,7 @@
   .t-betinfo { font-weight:800; color:#1a9c4a; }
   #account input[type=email], #account input[type=password] { width:100%; font:600 16px system-ui,sans-serif; padding:10px; border:2.5px solid #1b1b1b; border-radius:10px; box-sizing:border-box; }
   #account .bl-check a { color:#c2185b; font-weight:800; }
+  .sh-guest { background:#fff6d6; align-items:stretch; } .sh-guest .btn { margin:0; }
   #account .bl-del { font-size:15px; } #account .bl-del.arm { background:#ff6b6b; color:#fff; font-size:13px; line-height:1.3; }
 </style>
 </head>
@@ -8424,7 +8425,7 @@ function renderBotLab(){
           `<button class="btn gray bl-sm" data-act="edit" data-i="${i}">${t('edit')}</button><button class="btn pink bl-sm" data-act="test" data-i="${i}">${t('test')}</button>`}</div>
       </div>`; };
     root.innerHTML=`<h2 class="bl-h">${t('title')}</h2><p class="bl-p">${t('sub')}</p>
-      <div class="bl-sec">${t('myBots')} <span class="bl-left">${ET('slotsLine')(bots.length,Profile.d.botSlots)}</span></div>
+      <div class="bl-sec">${t('myBots')} ${Eco.on()?`<span class="bl-left">${ET('slotsLine')(bots.length,Profile.d.botSlots)}</span>`:''}</div>
       <div class="bl-list">${bots.length?bots.map((c,i)=>card(c,i,false)).join(''):`<p class="bl-empty">${t('none')}</p>`+card(BOT_EXAMPLE,-1,true)}</div>
       <div class="bl-row"><button class="btn orange" data-act="new">${t('newBot')}</button><button class="btn gray" data-act="toggleImport">${t('importBtn')}</button></div>
       ${BotLab.importOpen?`<div class="bl-box"><label for="bl-import">${t('importHint')}</label><textarea id="bl-import" rows="4" spellcheck="false"></textarea>
@@ -8473,7 +8474,7 @@ $('botlab').addEventListener('click',e=>{
   const a=b.dataset.act, d=BotLab.draft; ac();
   if(a==='home'){ show('menu'); return; }
   if((a==='new'||a==='copyEx'||a==='doImport') && !Eco.canAddBot()){
-    bwModal(`<h3>🤖</h3><p class="bwm-sub">${ET('slotsFull')(Profile.d.botSlots)}</p><div class="bwm-row"><button class="btn gray" data-m="close">${ET('close')}</button><button class="btn" style="background:#ffd23f" data-m="shop">${ET('toShop')}</button></div>`,
+    bwModal(`<h3>🤖</h3><p class="bwm-sub">${Eco.signed()?ET('slotsFull')(Profile.d.botSlots):ET('guestSlots')}</p><div class="bwm-row"><button class="btn gray" data-m="close">${ET('close')}</button><button class="btn" style="background:#ffd23f" data-m="shop">${ET('toShop')}</button></div>`,
       m=>{ closeModal(); if(m==='shop') Shop.open(); });
     return;
   }
@@ -8683,29 +8684,36 @@ const Ads = {
 window.BWAds=Ads; Ads.init();
 
 
+
 /* ================= COINS, UNLOCKS, DAILY REWARD, SHOP, ACCOUNTS ================= */
+// Coins live on the server (Supabase): the game only shows them and asks the server's functions to change them.
+// Guests play the free fighters and keep their boss path on this device; coins need an account.
+// When accounts are not set up, the whole economy is off and everything is open.
 const ECO={
   free:['aspawa','woddy','emmerich','seishiro','labu','hiroshi'],
-  // price by strength in simulated duels: the stronger the fighter, the more it costs
+  // keep in step with _eco_rules() in supabase_setup.sql
   price:{flash:1500, strange:1300, unmei:950, logan:900, jhin:900, messi:900, dante:650, tyranox:650, denji:550, viego:400, thor:300},
   bossOrder:['colossus','doom','infinity'],
   bossReward:{colossus:300, doom:500, infinity:1000}, bossRepeat:{colossus:60, doom:90, infinity:150}, bossLoss:20,
   daily:[50,60,75,90,110,150,200],
-  watch:{duel:10, '2v2':10, boss:0}, watchCap:150,
   slotPrice:[0,0,0,400,700,1000,1400,1900,2500], maxSlots:8,
-  start:150, betMax:500, tourneyDone:40, tourneyPick:10
+  start:150, betMax:500, betWinCap:500, tourneyDone:40, tourneyPick:10
 };
 const ECO_TX={
   en:{ coins:'coins', shop:'🛒 Shop', shopTitle:'🛒 Shop', fighters:'Fighters', botSlots:'Bot slots', bosses:'Boss path', earn:'How to earn coins',
-    earnList:['Daily reward: 50 to 200 coins, more on a streak','Watching a match: +10, up to 150 a day','Beating a boss: 300 / 500 / 1000 the first time','Finishing a tournament: +40 and +10 for each right pick','Tournament bets: win your stake times the odds'],
+    earnList:['Daily reward: 50 to 200 coins, more on a streak','Watching a duel or 2v2: +10, up to 150 a day','Beating a boss: 300 / 500 / 1000 the first time, then a little each win (up to 6 boss rewards a day)','Finishing a tournament: +40 and +10 for each right pick (3 tournaments a day)','Tournament bets: win your stake times the odds (up to 500 profit a day)'],
     buy:(p)=>`Unlock · ${p} 🪙`, sure:(p)=>`Tap again to spend ${p} 🪙`, owned:'Unlocked', notEnough:(p,h)=>`You need ${p} 🪙 (you have ${h}).`,
     unlocked:(n)=>`${n} unlocked!`, locked:'Locked', slotNow:(n,m)=>`You have ${n} bot slots${n>=m?' (maximum)':''}.`, buySlot:(p)=>`Buy 1 slot · ${p} 🪙`,
     slotsFull:(n)=>`All ${n} bot slots are full. Free one up or buy another slot in the Shop.`, slotsLine:(u,n)=>`Bot slots: ${u}/${n}`, toShop:'Open the Shop',
     dailyTitle:'Daily reward', day:(n)=>`Day ${n}`, claim:'Collect', claimed:(c)=>`+${c} 🪙 collected!`, dailyHint:'Come back tomorrow to keep your streak. Miss a day and it starts over.',
     bossLocked:(b)=>`Beat ${b} first to unlock this boss.`, bossBeaten:'Beaten', bossNext:'Next', bossUnlocked:(b)=>`${b} unlocked!`, bossFirst:(c)=>`First victory! +${c} 🪙`,
-    reward:(c)=>`+${c} 🪙`, capHit:'Daily limit for match coins reached.', close:'Close', cancel:'Cancel',
+    reward:(c)=>`+${c} 🪙`, capHit:'Daily limit for match coins reached.', capBoss:'Daily limit for boss coins reached.', capTourney:'You already got coins for 3 tournaments today.',
+    close:'Close', cancel:'Cancel',
     bet:'BET COINS', betNone:'No bet', betInfo:(s,w)=>`Stake ${s} 🪙 · pays ${w} 🪙 if right`, betWon:(c)=>`Bet won: +${c} 🪙`, betLost:(c)=>`Bet lost: −${c} 🪙`,
+    betCapped:(c)=>`Bet won, but today's bet limit (500 profit) is reached: +${c} 🪙`, betOpen:'You already have 3 bets waiting.', betLogin:'Log in to bet coins on this match.',
     tDone:(c)=>`Tournament finished: +${c} 🪙`,
+    needAccTitle:'Account needed', needAcc:'Coins, the Shop, bets and the daily reward need a free account, so your progress is safe and works on every device. New accounts start with 150 🪙.',
+    toAccount:'Log in / Sign up', guestCoins:'Log in', guestSlots:'Guests have 2 bot slots. Log in to buy more.', netErr:'Could not reach the server. Check your connection and try again.',
     account:'👤 Account', guest:'Guest', signIn:'Log in', signUp:'Sign up', email:'E-mail', password:'Password', password2:'New password',
     forgot:'Forgot your password?', sendReset:'Send reset link', resetSent:'If this e-mail has an account, a reset link is on its way.', setPw:'Set new password', pwSet:'Password updated.',
     consent:'I have read the <a href="privacy.html#en-account" target="_blank" rel="noopener">privacy notice</a> and I am 13 or older.',
@@ -8713,19 +8721,23 @@ const ECO_TX={
     checkMail:'Almost done: open the link we sent to your e-mail to confirm your account, then log in.', signedAs:(e)=>`Logged in as ${e}`,
     synced:'Progress saved to your account.', syncing:'Saving…', syncErr:'Could not save to your account. Your progress is kept on this device and will be saved when the connection is back.',
     signOut:'Log out', del:'Delete account', delSure:'Tap again: this permanently deletes your account and its progress.', deleted:'Your account was deleted.',
-    accWhy:'With an account your coins, unlocked fighters, boss progress and bots are saved and follow you to any device. Without one, they stay in this browser only.',
-    moved:'Your progress on this device was moved into your new account.', offline:'Accounts are not available here yet.', loading:'Please wait…',
+    accWhy:'With an account you earn and spend coins, unlock fighters, and your boss progress and bots follow you to any device. New accounts start with 150 🪙.',
+    moved:'Your bots and tournament on this device were moved into your new account.', offline:'Accounts are not available here yet.', loading:'Please wait…',
     errGeneric:'Something went wrong. Please try again.', toMenu:'Menu' },
   tr:{ coins:'jeton', shop:'🛒 Mağaza', shopTitle:'🛒 Mağaza', fighters:'Savaşçılar', botSlots:'Bot yuvaları', bosses:'Boss yolu', earn:'Nasıl jeton kazanılır',
-    earnList:['Günlük ödül: 50 ile 200 jeton, seri yaptıkça artar','Maç izlemek: +10, günde en fazla 150','Boss yenmek: ilk seferde 300 / 500 / 1000','Turnuva bitirmek: +40 ve her doğru tahmine +10','Turnuva bahisleri: bilirsen yatırdığının oran katı'],
+    earnList:['Günlük ödül: 50 ile 200 jeton, seri yaptıkça artar','Düello veya 2v2 izlemek: +10, günde en fazla 150','Boss yenmek: ilk seferde 300 / 500 / 1000, sonra her zaferde biraz (günde en fazla 6 boss ödülü)','Turnuva bitirmek: +40 ve her doğru tahmine +10 (günde 3 turnuva)','Turnuva bahisleri: bilirsen yatırdığının oran katı (günde en fazla 500 kâr)'],
     buy:(p)=>`Kilidi aç · ${p} 🪙`, sure:(p)=>`${p} 🪙 harcamak için tekrar dokun`, owned:'Açık', notEnough:(p,h)=>`${p} 🪙 gerekiyor (sende ${h} var).`,
     unlocked:(n)=>`${n} açıldı!`, locked:'Kilitli', slotNow:(n,m)=>`${n} bot yuvan var${n>=m?' (en fazla)':''}.`, buySlot:(p)=>`1 yuva al · ${p} 🪙`,
     slotsFull:(n)=>`${n} bot yuvanın hepsi dolu. Birini sil ya da Mağazadan yeni yuva al.`, slotsLine:(u,n)=>`Bot yuvaları: ${u}/${n}`, toShop:'Mağazayı aç',
     dailyTitle:'Günlük ödül', day:(n)=>`${n}. gün`, claim:'Topla', claimed:(c)=>`+${c} 🪙 toplandı!`, dailyHint:'Serini korumak için yarın tekrar gel. Bir gün kaçırırsan baştan başlar.',
-    bossLocked:(b)=>`Bu boss un kilidini açmak için önce ${b} yi yen.`, bossBeaten:'Yenildi', bossNext:'Sıradaki', bossUnlocked:(b)=>`${b} açıldı!`, bossFirst:(c)=>`İlk zafer! +${c} 🪙`,
-    reward:(c)=>`+${c} 🪙`, capHit:'Maç jetonlarının günlük sınırına ulaştın.', close:'Kapat', cancel:'Vazgeç',
+    bossLocked:(b)=>`Bu bossun kilidini açmak için önce ${b} adlı bossu yen.`, bossBeaten:'Yenildi', bossNext:'Sıradaki', bossUnlocked:(b)=>`${b} açıldı!`, bossFirst:(c)=>`İlk zafer! +${c} 🪙`,
+    reward:(c)=>`+${c} 🪙`, capHit:'Maç jetonlarının günlük sınırına ulaştın.', capBoss:'Boss jetonlarının günlük sınırına ulaştın.', capTourney:'Bugün 3 turnuvadan jeton aldın, sınır doldu.',
+    close:'Kapat', cancel:'Vazgeç',
     bet:'JETON YATIR', betNone:'Bahis yok', betInfo:(s,w)=>`${s} 🪙 yatır · bilirsen ${w} 🪙`, betWon:(c)=>`Bahis kazandı: +${c} 🪙`, betLost:(c)=>`Bahis kaybetti: −${c} 🪙`,
+    betCapped:(c)=>`Bahis kazandı ama bugünkü bahis sınırı (500 kâr) doldu: +${c} 🪙`, betOpen:'Zaten sonucu bekleyen 3 bahsin var.', betLogin:'Bu maça jeton yatırmak için giriş yap.',
     tDone:(c)=>`Turnuva bitti: +${c} 🪙`,
+    needAccTitle:'Hesap gerekli', needAcc:'Jeton, Mağaza, bahis ve günlük ödül için ücretsiz bir hesap gerekiyor; böylece ilerlemen güvende kalır ve her cihazda çalışır. Yeni hesaplar 150 🪙 ile başlar.',
+    toAccount:'Giriş yap / Kayıt ol', guestCoins:'Giriş yap', guestSlots:'Misafirlerin 2 bot yuvası var. Daha fazlası için giriş yap.', netErr:'Sunucuya ulaşılamadı. Bağlantını kontrol edip tekrar dene.',
     account:'👤 Hesap', guest:'Misafir', signIn:'Giriş yap', signUp:'Kayıt ol', email:'E-posta', password:'Şifre', password2:'Yeni şifre',
     forgot:'Şifreni mi unuttun?', sendReset:'Sıfırlama bağlantısı gönder', resetSent:'Bu e-postayla bir hesap varsa sıfırlama bağlantısı yola çıktı.', setPw:'Yeni şifreyi kaydet', pwSet:'Şifre güncellendi.',
     consent:'<a href="privacy.html#account" target="_blank" rel="noopener">Aydınlatma metnini</a> okudum ve 13 yaşından büyüğüm.',
@@ -8733,87 +8745,152 @@ const ECO_TX={
     checkMail:'Neredeyse bitti: hesabını onaylamak için e-postana gönderdiğimiz bağlantıyı aç, sonra giriş yap.', signedAs:(e)=>`${e} olarak giriş yapıldı`,
     synced:'İlerleme hesabına kaydedildi.', syncing:'Kaydediliyor…', syncErr:'Hesabına kaydedilemedi. İlerlemen bu cihazda duruyor, bağlantı gelince kaydedilecek.',
     signOut:'Çıkış yap', del:'Hesabı sil', delSure:'Tekrar dokun: hesabın ve ilerlemen kalıcı olarak silinir.', deleted:'Hesabın silindi.',
-    accWhy:'Hesapla jetonların, açtığın savaşçılar, boss ilerlemen ve botların kaydedilir, her cihazda seninle gelir. Hesapsız sadece bu tarayıcıda kalır.',
-    moved:'Bu cihazdaki ilerlemen yeni hesabına taşındı.', offline:'Hesaplar burada henüz kullanılamıyor.', loading:'Lütfen bekle…',
+    accWhy:'Hesapla jeton kazanır ve harcarsın, savaşçıların kilidini açarsın; boss ilerlemen ve botların her cihazda seninle gelir. Yeni hesaplar 150 🪙 ile başlar.',
+    moved:'Bu cihazdaki botların ve turnuvan yeni hesabına taşındı.', offline:'Hesaplar burada henüz kullanılamıyor.', loading:'Lütfen bekle…',
     errGeneric:'Bir şeyler ters gitti. Lütfen tekrar dene.', toMenu:'Menü' }
 };
 function ET(k){ const d=ECO_TX[LANG]||ECO_TX.en; return d[k]!==undefined?d[k]:ECO_TX.en[k]; }
-function todayStr(off){ const d=new Date(Date.now()+(off||0)*864e5); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
 
-/* ---- the profile (one object, saved locally and to the account) ---- */
+/* ---- what the screen shows: the server wallet when signed in, the guest's boss path otherwise ---- */
 const PROFILE_KEY='bw_profile_v1';
 const Profile={
   d:null,
-  fresh(){ return {v:1, coins:ECO.start, unlocked:[], bosses:{}, botSlots:2, daily:{last:'',streak:0}, earned:{day:'',n:0}, created:Date.now(), updated:Date.now()}; },
-  load(){
+  fresh(){ return {coins:0, unlocked:[], bosses:{}, botSlots:2, daily:{last:'',streak:0}, today:''}; },
+  load(){   // guest: only the boss path is kept on this device
     let d=null; try{ d=JSON.parse(localStorage.getItem(PROFILE_KEY)||'null'); }catch(e){}
-    this.d=this.clean(d);
-    // players who already had more bots keep their slots
-    try{ const n=loadBots().length; if(n>this.d.botSlots) this.d.botSlots=Math.min(ECO.maxSlots,n); }catch(e){}
-    this.saveLocal();
+    const f=this.fresh(); if(d && d.bosses && typeof d.bosses==='object') f.bosses=Object.fromEntries(ECO.bossOrder.filter(k=>d.bosses[k]).map(k=>[k,true]));
+    this.d=f; this.saveLocal(); Eco.changed();
   },
-  clean(d){
-    const f=this.fresh(); if(!d||typeof d!=='object') return f;
-    const n=(v,lo,hi,def)=>{ v=Math.round(+v); return Number.isFinite(v)?Math.max(lo,Math.min(hi,v)):def; };
-    return { v:1, coins:n(d.coins,0,1e9,f.coins), unlocked:Array.isArray(d.unlocked)?d.unlocked.filter(x=>typeof x==='string'&&ECO.price[x]).slice(0,64):[],
-      bosses:(d.bosses&&typeof d.bosses==='object')?Object.fromEntries(ECO.bossOrder.filter(k=>d.bosses[k]).map(k=>[k,true])):{},
-      botSlots:n(d.botSlots,2,ECO.maxSlots,2), daily:{last:typeof (d.daily||{}).last==='string'?d.daily.last:'', streak:n((d.daily||{}).streak,0,7,0)},
-      earned:{day:typeof (d.earned||{}).day==='string'?d.earned.day:'', n:n((d.earned||{}).n,0,1e6,0)}, created:+d.created||Date.now(), updated:+d.updated||Date.now() };
-  },
-  saveLocal(){ try{ localStorage.setItem(PROFILE_KEY,JSON.stringify(this.d)); }catch(e){} },
-  save(){ this.d.updated=Date.now(); this.saveLocal(); Eco.refreshChips(); Account.queueSync(); },
-  coins(){ return this.d.coins; },
-  add(c,why){ if(!(c>0)) return; this.d.coins+=Math.round(c); this.save(); bwTrack('earn_virtual_currency',{virtual_currency_name:'coins', value:Math.round(c), source:why||''}); },
-  spend(c,what){ c=Math.round(c); if(this.d.coins<c) return false; this.d.coins-=c; this.save(); bwTrack('spend_virtual_currency',{virtual_currency_name:'coins', value:c, item_name:what||''}); return true; }
+  saveLocal(){ if(Account.user) return; try{ localStorage.setItem(PROFILE_KEY,JSON.stringify({v:2, bosses:this.d.bosses})); }catch(e){} },
+  fromWallet(w){
+    if(!w || typeof w.coins!=='number') return;
+    this.d={ coins:w.coins, unlocked:(w.fighters||[]).filter(x=>ECO.price[x]), bosses:Object.fromEntries((w.bosses||[]).filter(k=>ECO.bossOrder.includes(k)).map(k=>[k,true])),
+      botSlots:w.bot_slots||2, daily:{last:w.daily_last||'', streak:w.daily_streak||0}, today:w.today||'' };
+    Eco.changed();
+  }
 };
 
-/* ---- rules ---- */
+/* ---- rules on this side are only for showing things; the server decides ---- */
 const Eco={
-  isLocked(id){ const f=FIGHTERS.find(x=>x.id===id); if(!f || f.bot) return false; if(!ECO.price[id]) return false; return !Profile.d.unlocked.includes(id); },
+  busy:false, lockSig:'',
+  on(){ return Account.enabled(); },
+  signed(){ return this.on() && !!Account.user && Account.wallet; },
+  isLocked(id){ if(!this.on()) return false; const f=FIGHTERS.find(x=>x.id===id); if(!f || f.bot || !ECO.price[id]) return false; return !Profile.d.unlocked.includes(id); },
   priceOf(id){ return ECO.price[id]||0; },
   unlockedIdx(){ return FIGHTERS.map((f,i)=>i).filter(i=>!this.isLocked(FIGHTERS[i].id)); },
   bossOpen(k){ const i=ECO.bossOrder.indexOf(k); return i<=0 || !!Profile.d.bosses[ECO.bossOrder[i-1]]; },
   slotPrice(){ return ECO.slotPrice[Profile.d.botSlots+1]||0; },
-  buyFighter(id){
-    const p=this.priceOf(id); if(!this.isLocked(id)) return true;
-    if(!Profile.spend(p,'fighter:'+id)) return false;
-    Profile.d.unlocked.push(id); Profile.save(); buildGrid(); toast(ET('unlocked')(FIGHTERS.find(f=>f.id===id).name),'#1a9c4a'); SFX.pickup&&SFX.pickup(); return true;
+  canAddBot(){ return !this.on() || loadBots().length<Profile.d.botSlots; },
+  changed(){
+    if(!window.__ecoReady) return;
+    this.refreshChips();
+    const sig=this.on()+'|'+Profile.d.unlocked.join(',');
+    if(sig!==this.lockSig){ this.lockSig=sig; if(screens.game.classList.contains('hidden')) buildGrid(); }
+    refreshBossPick();
+    if(!screens.shop.classList.contains('hidden')) Shop.render();
   },
-  buySlot(){ const p=this.slotPrice(); if(!p || Profile.d.botSlots>=ECO.maxSlots) return false; if(!Profile.spend(p,'bot_slot')) return false; Profile.d.botSlots++; Profile.save(); return true; },
-  canAddBot(){ return loadBots().length<Profile.d.botSlots; },
-  // coins for watching a match (capped per day), boss victories and unlocks
+  // one call to a server function; it always answers with the fresh wallet
+  async rpc(name,args){
+    if(!Account.sb || !Account.user) throw new Error('signin');
+    const {data,error}=await Account.sb.rpc(name,args||{});
+    if(error) throw error;
+    const r=data||{}; Profile.fromWallet(r); return r;
+  },
+  async loadWallet(){
+    try{ await this.rpc('eco_state'); Account.wallet=true; }catch(e){ Account.wallet=false; }
+    this.changed(); Account.render();
+    if(Account.wallet) setTimeout(showDaily,400);
+  },
+  async buyFighter(id){
+    if(!this.signed()){ needAccount(); return false; }
+    if(this.busy) return false; this.busy=true;
+    try{
+      const r=await this.rpc('eco_buy_fighter',{p_fighter:id});
+      if(r.ok){ toast(ET('unlocked')(FIGHTERS.find(f=>f.id===id).name),'#1a9c4a'); SFX.pickup&&SFX.pickup();
+        bwTrack('spend_virtual_currency',{virtual_currency_name:'coins', value:ECO.price[id], item_name:'fighter:'+id}); return true; }
+      toast(ET('notEnough')(ECO.price[id],Profile.d.coins.toLocaleString())); return false;
+    }catch(e){ toast(ET('netErr')); return false; }
+    finally{ this.busy=false; }
+  },
+  async buySlot(){
+    if(!this.signed()){ needAccount(); return false; }
+    if(this.busy) return false; this.busy=true;
+    try{ const r=await this.rpc('eco_buy_slot'); if(r.ok){ toast('+1 🤖','#1a9c4a'); bwTrack('spend_virtual_currency',{virtual_currency_name:'coins', value:r.price, item_name:'bot_slot'}); } return !!r.ok; }
+    catch(e){ toast(ET('netErr')); return false; }
+    finally{ this.busy=false; }
+  },
+  // the end of a match: the boss path, and coins when signed in
   onMatchEnd(winner){
     const g=game; if(!g || g.tourney || g.blTest || g.ecoDone) return; g.ecoDone=true;
+    const later=(f)=>setTimeout(f,700);
     if(g.bossMode){
-      const k=g.boss&&g.boss.def&&(g.boss.def.infinity?'infinity':g.boss.def.doom?'doom':'colossus');
-      if(g.boss && g.boss.dead){
-        const first=!Profile.d.bosses[k];
-        Profile.d.bosses[k]=true; const c=first?ECO.bossReward[k]:ECO.bossRepeat[k]; Profile.add(c,'boss:'+k);
-        setTimeout(()=>{ toast(first?ET('bossFirst')(c):ET('reward')(c),'#b8860b');
-          const nx=ECO.bossOrder[ECO.bossOrder.indexOf(k)+1];
-          if(first && nx) setTimeout(()=>toast(ET('bossUnlocked')(BOSS_DEFS[nx].name),'#6a3fa0'),1600); },700);
-        bwTrack('unlock_achievement',{achievement_id:'boss_'+k});
-      } else { Profile.add(ECO.bossLoss,'boss_try'); setTimeout(()=>toast(ET('reward')(ECO.bossLoss)),700); }
+      const k=g.boss&&g.boss.def&&(g.boss.def.infinity?'infinity':g.boss.def.doom?'doom':'colossus'); if(!k) return;
+      const won=!!(g.boss && g.boss.dead), nx=ECO.bossOrder[ECO.bossOrder.indexOf(k)+1];
+      if(won) bwTrack('unlock_achievement',{achievement_id:'boss_'+k});
+      if(!this.signed()){
+        if(won && !Profile.d.bosses[k]){ Profile.d.bosses[k]=true; Profile.saveLocal(); this.changed(); if(nx) later(()=>toast(ET('bossUnlocked')(BOSS_DEFS[nx].name),'#6a3fa0')); }
+        return;
+      }
+      this.rpc('eco_boss',{p_boss:k, p_won:won}).then(r=>later(()=>{
+        if(r.reward) toast(r.first?ET('bossFirst')(r.reward):ET('reward')(r.reward),'#b8860b'); else if(r.reason==='cap') toast(ET('capBoss'));
+        if(r.first && nx) setTimeout(()=>toast(ET('bossUnlocked')(BOSS_DEFS[nx].name),'#6a3fa0'),1600);
+        if(r.reward) bwTrack('earn_virtual_currency',{virtual_currency_name:'coins', value:r.reward, source:'boss:'+k});
+      })).catch(()=>later(()=>toast(ET('netErr'))));
       return;
     }
-    const base=ECO.watch[mode]||0; if(!base) return;
-    const day=todayStr(); if(Profile.d.earned.day!==day) Profile.d.earned={day,n:0};
-    const c=Math.min(base, ECO.watchCap-Profile.d.earned.n);
-    if(c<=0){ setTimeout(()=>toast(ET('capHit')),700); return; }
-    Profile.d.earned.n+=c; Profile.add(c,'watch:'+mode); setTimeout(()=>toast(ET('reward')(c)),700);
+    if(!this.signed() || (mode!=='duel' && mode!=='2v2')) return;
+    this.rpc('eco_watch',{p_mode:mode}).then(r=>later(()=>{
+      if(r.reward){ toast(ET('reward')(r.reward)); bwTrack('earn_virtual_currency',{virtual_currency_name:'coins', value:r.reward, source:'watch:'+mode}); }
+      else if(r.reason==='cap') toast(ET('capHit'));
+    })).catch(()=>{});
   },
-  // daily reward: shown on the menu once per day
-  dailyDue(){ return Profile.d.daily.last!==todayStr(); },
-  dailyNext(){ const d=Profile.d.daily; const cont=d.last===todayStr(-1); const s=cont?(d.streak%7)+1:1; return {streak:s, coins:ECO.daily[s-1]}; },
-  claimDaily(){
-    if(!this.dailyDue()) return 0;
-    const n=this.dailyNext(); Profile.d.daily={last:todayStr(), streak:n.streak}; Profile.add(n.coins,'daily'); bwTrack('daily_reward',{day:n.streak, value:n.coins});
-    return n.coins;
+  // tournament bets: the stake leaves the wallet on the server when the pick is locked
+  async placeBet(mt, stake, odds){
+    if(!this.signed()) return;
+    const redraw=()=>{ TOURNEY.save(); if(!screens.tourney.classList.contains('hidden')) TOURNEY.render(); };
+    try{
+      if(mt.betId){ const id=mt.betId; mt.betId=null; mt.bet=0; await this.rpc('eco_bet_cancel',{p_bet:id}); }
+      if(stake>0){
+        const r=await this.rpc('eco_bet_place',{p_stake:stake, p_odds:odds});
+        if(r.bet){
+          if(mt.w){ await this.rpc('eco_bet_cancel',{p_bet:r.bet}); }     // the match finished before the server answered
+          else { mt.bet=stake; mt.betId=r.bet; mt.betOdds=+r.odds; bwTrack('tournament_bet',{value:stake}); }
+        } else toast(r.reason==='open'?ET('betOpen'):ET('notEnough')(stake,Profile.d.coins.toLocaleString()));
+      }
+    }catch(e){ toast(ET('netErr')); }
+    redraw();
+  },
+  settleBet(mt, won){
+    if(!mt.betId) return; const id=mt.betId; mt.betId=null; mt.betDone=true;
+    this.rpc('eco_bet_settle',{p_bet:id, p_won:!!won}).then(r=>{
+      if(won && r.capped) setTimeout(()=>toast(ET('betCapped')(r.reward),'#b8860b'),600);
+      if(won && r.reward) bwTrack('earn_virtual_currency',{virtual_currency_name:'coins', value:r.reward, source:'bet'});
+    }).catch(()=>toast(ET('netErr')));
+  },
+  cancelBet(mt){ if(!mt || !mt.betId) return; const id=mt.betId; mt.betId=null; mt.bet=0; this.rpc('eco_bet_cancel',{p_bet:id}).catch(()=>{}); },
+  tourneyDone(size, correct){
+    if(!this.signed()) return;
+    this.rpc('eco_tourney',{p_size:size, p_correct:correct}).then(r=>setTimeout(()=>{
+      if(r.reward){ toast(ET('tDone')(r.reward),'#b8860b'); bwTrack('earn_virtual_currency',{virtual_currency_name:'coins', value:r.reward, source:'tournament'}); }
+      else if(r.reason==='cap') toast(ET('capTourney'));
+    },400)).catch(()=>{});
+  },
+  // daily reward: the server's date decides
+  dailyDue(){ return this.signed() && !!Profile.d.today && Profile.d.daily.last!==Profile.d.today; },
+  dailyNext(){
+    const d=Profile.d.daily, t=new Date(Profile.d.today+'T00:00:00Z'); t.setUTCDate(t.getUTCDate()-1);
+    const cont=d.last===t.toISOString().slice(0,10); const s=cont?(d.streak%7)+1:1; return {streak:s, coins:ECO.daily[s-1]};
+  },
+  async claimDaily(){
+    const r=await this.rpc('eco_daily');
+    if(r.reward) bwTrack('daily_reward',{day:r.streak, value:r.reward});
+    return r.reward||0;
   },
   refreshChips(){
-    const c=$('coinChip'); if(c) c.textContent='🪙 '+Profile.d.coins.toLocaleString();
-    const a=$('accChip'); if(a) a.classList.toggle('hidden',!Account.enabled()); if(a) a.textContent=Account.user?('👤 '+Account.user.email.split('@')[0].slice(0,14)):'👤 '+ET('guest');
-    const s=$('btnShop'); if(s) s.textContent=ET('shop');
+    const on=this.on(), signed=this.signed();
+    const c=$('coinChip'); if(c){ c.classList.toggle('hidden',!on); c.textContent='🪙 '+(signed?Profile.d.coins.toLocaleString():ET('guestCoins')); }
+    const a=$('accChip'); if(a){ a.classList.toggle('hidden',!on); a.textContent=Account.user?('👤 '+Account.user.email.split('@')[0].slice(0,14)):'👤 '+ET('guest'); }
+    const s=$('btnShop'); if(s){ s.classList.toggle('hidden',!on); s.textContent=ET('shop'); }
   }
 };
 
@@ -8827,26 +8904,34 @@ function toast(msg,color){
 function bwModal(html,onClick){
   closeModal();
   const bg=document.createElement('div'); bg.id='bwModal'; bg.innerHTML=`<div class="bwm-card" role="dialog" aria-modal="true">${html}</div>`;
-  bg.addEventListener('click',e=>{ if(e.target===bg){ closeModal(); return; } const b=e.target.closest('[data-m]'); if(b && onClick) onClick(b.dataset.m,b); });
+  bg.addEventListener('click',e=>{ if(e.target===bg){ closeModal(); return; } const b=e.target.closest('[data-m]'); if(b && !b.disabled && onClick) onClick(b.dataset.m,b); });
   document.body.appendChild(bg);
   const f=bg.querySelector('button,input'); if(f) setTimeout(()=>f.focus(),30);
 }
 function closeModal(){ const m=$('bwModal'); if(m) m.remove(); }
 document.addEventListener('keydown',e=>{ if(e.key==='Escape') closeModal(); });
 
+// "you need an account" pop-up
+function needAccount(extra){
+  bwModal(`<div class="bwm-coin">🔒</div><h3>${ET('needAccTitle')}</h3>${extra||''}<p class="bwm-sub">${ET('needAcc')}</p>
+    <div class="bwm-row"><button class="btn gray" data-m="close">${ET('close')}</button><button class="btn orange" data-m="acc">${ET('toAccount')}</button></div>`,
+  (m)=>{ closeModal(); if(m==='acc'){ Account.tab='up'; Account.open(); } });
+}
 // tapping a locked fighter
 function unlockPrompt(id){
-  const f=FIGHTERS.find(x=>x.id===id), p=Eco.priceOf(id), have=Profile.d.coins, inf=FIGHTER_INFO[id];
-  const can=have>=p;
-  bwModal(`<div class="bwm-ball" style="background:${f.color}">🔒</div><h3 style="color:${f.color}">${escHtml(f.name)}</h3>
-    <p class="bwm-sub">${inf?escHtml(inf.stats[LANG]||inf.stats.en):escHtml(f.weapon)}</p>
-    ${can?'':`<p class="bwm-warn">${ET('notEnough')(p,have.toLocaleString())}</p>`}
+  const f=FIGHTERS.find(x=>x.id===id), p=Eco.priceOf(id), inf=FIGHTER_INFO[id];
+  const head=`<div class="bwm-ball" style="background:${f.color}">🔒</div><h3 style="color:${f.color}">${escHtml(f.name)}</h3>
+    <p class="bwm-sub">${inf?escHtml(inf.stats[LANG]||inf.stats.en):escHtml(f.weapon)}</p>`;
+  if(!Eco.signed()){ needAccount(`<p class="bwm-warn" style="color:${f.color}">${escHtml(f.name)} · ${p} 🪙</p>`); return; }
+  const have=Profile.d.coins, can=have>=p;
+  bwModal(`${head}${can?'':`<p class="bwm-warn">${ET('notEnough')(p,have.toLocaleString())}</p>`}
     <div class="bwm-row"><button class="btn gray" data-m="close">${ET('cancel')}</button>
       ${can?`<button class="btn orange" data-m="buy">${ET('buy')(p)}</button>`:`<button class="btn" style="background:#ffd23f" data-m="shop">${ET('toShop')}</button>`}</div>`,
   (m,b)=>{
     if(m==='close') closeModal();
     else if(m==='shop'){ closeModal(); Shop.open(); }
-    else if(m==='buy'){ if(!b.dataset.arm){ b.dataset.arm='1'; b.textContent=ET('sure')(p); return; } if(Eco.buyFighter(id)) closeModal(); }
+    else if(m==='buy'){ if(!b.dataset.arm){ b.dataset.arm='1'; b.textContent=ET('sure')(p); return; }
+      b.disabled=true; b.textContent=ET('loading'); Eco.buyFighter(id).then(ok=>{ if(ok) closeModal(); else b.disabled=false; }); }
   });
 }
 // the daily reward pop-up
@@ -8856,7 +8941,8 @@ function showDaily(){
   const days=ECO.daily.map((c,i)=>`<div class="bwm-day${i+1<n.streak?' done':''}${i+1===n.streak?' now':''}"><small>${ET('day')(i+1)}</small><b>${c}</b></div>`).join('');
   bwModal(`<div class="bwm-coin">🪙</div><h3>${ET('dailyTitle')}</h3><div class="bwm-days">${days}</div><p class="bwm-sub">${ET('dailyHint')}</p>
     <div class="bwm-row"><button class="btn orange" data-m="claim">${ET('claim')} +${n.coins} 🪙</button></div>`,
-  (m)=>{ if(m==='claim'){ const c=Eco.claimDaily(); closeModal(); if(c) toast(ET('claimed')(c),'#b8860b'); } });
+  (m,b)=>{ if(m!=='claim') return; b.disabled=true; b.textContent=ET('loading');
+    Eco.claimDaily().then(c=>{ closeModal(); if(c) toast(ET('claimed')(c),'#b8860b'); }).catch(()=>{ closeModal(); toast(ET('netErr')); }); });
 }
 
 /* ---- shop screen ---- */
@@ -8865,29 +8951,34 @@ const Shop={
   open(){ ac(); this.arm=null; show('shop'); this.render(); },
   render(){
     const el=$('shop'); if(!el) return;
-    const P=Profile.d, coins=P.coins;
+    const P=Profile.d, signed=Eco.signed(), coins=P.coins;
     const rows=FIGHTERS_BASE.filter(f=>ECO.price[f.id]).sort((a,b)=>ECO.price[a.id]-ECO.price[b.id]).map(f=>{
       const own=!Eco.isLocked(f.id), p=ECO.price[f.id], armed=this.arm===f.id, inf=FIGHTER_INFO[f.id];
+      const act=own?`<span class="sh-own">${ET('owned')}</span>`
+        : signed?`<button class="sh-buy${armed?' arm':''}" data-s="buy" data-id="${f.id}" ${coins<p||Eco.busy?'disabled':''}>${armed?ET('sure')(p):p+' 🪙'}</button>`
+        : `<button class="sh-buy" data-s="acc">${p} 🪙</button>`;
       return `<div class="sh-row${own?' own':''}"><span class="sh-ball" style="background:${f.color}">${own?'✓':'🔒'}</span>
-        <div class="sh-info"><b style="color:${f.color}">${escHtml(f.name)}</b><small>${inf?escHtml((inf.stats[LANG]||inf.stats.en).split('·').slice(0,2).join('·')):''}</small></div>
-        ${own?`<span class="sh-own">${ET('owned')}</span>`:`<button class="sh-buy${armed?' arm':''}" data-s="buy" data-id="${f.id}" ${coins<p?'disabled':''}>${armed?ET('sure')(p):p+' 🪙'}</button>`}</div>`; }).join('');
+        <div class="sh-info"><b style="color:${f.color}">${escHtml(f.name)}</b><small>${inf?escHtml((inf.stats[LANG]||inf.stats.en).split('·').slice(0,2).join('·')):''}</small></div>${act}</div>`; }).join('');
     const sp=Eco.slotPrice(), maxed=P.botSlots>=ECO.maxSlots;
     const bosses=ECO.bossOrder.map((k,i)=>{ const done=!!P.bosses[k], open=Eco.bossOpen(k), d=BOSS_DEFS[k];
       return `<div class="sh-boss${done?' done':open?' open':''}"><span style="background:${d.accent}">${done?'✓':open?'⚔️':'🔒'}</span><b>${escHtml(d.name)}</b><small>${done?ET('bossBeaten'):open?ET('bossNext'):ET('locked')} · ${ECO.bossReward[k]} 🪙</small></div>${i<2?'<i class="sh-arrow">↓</i>':''}`; }).join('');
+    const banner=signed?'':`<div class="sh-box sh-guest"><p>${ET('needAcc')}</p><button class="btn orange" data-s="acc">${ET('toAccount')}</button></div>`;
     el.innerHTML=`<div class="t-wrap">
-      <div class="t-top"><button class="t-mini" data-s="menu">✕</button><span class="t-round" style="background:#ffd23f;color:#1b1b1b">${ET('shopTitle')}</span><span class="sh-coins">🪙 ${coins.toLocaleString()}</span></div>
+      <div class="t-top"><button class="t-mini" data-s="menu">✕</button><span class="t-round" style="background:#ffd23f;color:#1b1b1b">${ET('shopTitle')}</span><span class="sh-coins">🪙 ${signed?coins.toLocaleString():'—'}</span></div>
+      ${banner}
       <div class="t-label">${ET('fighters')}</div><div class="sh-list">${rows}</div>
       <div class="t-label">${ET('botSlots')}</div>
-      <div class="sh-box"><p>${ET('slotNow')(P.botSlots,ECO.maxSlots)} ${ET('slotsLine')(loadBots().length,P.botSlots)}</p>
-        ${maxed?'':`<button class="sh-buy${this.arm==='slot'?' arm':''}" data-s="slot" ${coins<sp?'disabled':''}>${this.arm==='slot'?ET('sure')(sp):ET('buySlot')(sp)}</button>`}</div>
+      <div class="sh-box"><p>${signed?ET('slotNow')(P.botSlots,ECO.maxSlots)+' ':''}${ET('slotsLine')(loadBots().length,P.botSlots)}</p>
+        ${!signed?`<p>${ET('guestSlots')}</p>`:maxed?'':`<button class="sh-buy${this.arm==='slot'?' arm':''}" data-s="slot" ${coins<sp||Eco.busy?'disabled':''}>${this.arm==='slot'?ET('sure')(sp):ET('buySlot')(sp)}</button>`}</div>
       <div class="t-label">${ET('bosses')}</div><div class="sh-bosses">${bosses}</div>
       <div class="t-label">${ET('earn')}</div><ul class="sh-earn">${ET('earnList').map(x=>`<li>${escHtml(x)}</li>`).join('')}</ul>
       <button class="btn gray" data-s="menu">${ET('toMenu')}</button></div>`;
   },
   click(s,b){
     if(s==='menu'){ show('menu'); return; }
-    if(s==='buy'){ const id=b.dataset.id; if(this.arm!==id){ this.arm=id; this.render(); return; } this.arm=null; Eco.buyFighter(id); }
-    if(s==='slot'){ if(this.arm!=='slot'){ this.arm='slot'; this.render(); return; } this.arm=null; if(Eco.buySlot()) toast('+1 🤖','#1a9c4a'); }
+    if(s==='acc'){ Account.tab='up'; Account.open(); return; }
+    if(s==='buy'){ const id=b.dataset.id; if(this.arm!==id){ this.arm=id; this.render(); return; } this.arm=null; Eco.buyFighter(id).then(()=>this.render()); }
+    if(s==='slot'){ if(this.arm!=='slot'){ this.arm='slot'; this.render(); return; } this.arm=null; Eco.buySlot().then(()=>this.render()); }
     this.render();
   }
 };
@@ -8896,7 +8987,7 @@ const Shop={
 const SB_CONFIG={ url:'', anonKey:'' };
 const CLOUD_KEYS=['bw_bots_v1','bw_tstats_v1','bw_tourney_v1'];
 const Account={
-  sb:null, user:null, ready:false, busy:false, msg:'', msgOk:true, tab:'in', delArm:false, recovery:false, syncT:null, syncState:'',
+  sb:null, user:null, wallet:false, ready:false, busy:false, msg:'', msgOk:true, tab:'in', delArm:false, recovery:false, syncT:null, syncState:'',
   enabled(){ if(window.__sbMock) return true; return !!(SB_CONFIG.url && SB_CONFIG.anonKey) && (/(^|\.)ballwarriors\.com$/.test(location.hostname) || location.hash==='#sbtest'); },
   async init(){
     if(!this.enabled()) return;
@@ -8909,21 +9000,20 @@ const Account={
       this.sb.auth.onAuthStateChange((ev,session)=>{
         if(ev==='PASSWORD_RECOVERY'){ this.recovery=true; this.open(); }
         const u=session&&session.user;
-        if(u && (!this.user || this.user.id!==u.id)){ this.user={id:u.id,email:u.email}; this.pull(); }
-        if(!u && this.user){ this.user=null; }
+        if(u && (!this.user || this.user.id!==u.id)){ this.user={id:u.id,email:u.email}; this.wallet=false; Eco.loadWallet().then(()=>this.pull()); }
+        if(!u && this.user){ this.user=null; this.wallet=false; Profile.load(); }
         Eco.refreshChips(); this.render();
       });
       const {data}=await this.sb.auth.getSession();
-      if(data && data.session && data.session.user){ this.user={id:data.session.user.id,email:data.session.user.email}; await this.pull(); }
+      if(data && data.session && data.session.user && !this.user){ this.user={id:data.session.user.id,email:data.session.user.email}; await Eco.loadWallet(); await this.pull(); }
       this.ready=true; Eco.refreshChips();
     }catch(e){ this.ready=false; }
   },
-  snapshot(){ const o={profile:Profile.d}; for(const k of CLOUD_KEYS){ try{ const v=localStorage.getItem(k); if(v!=null) o[k]=v; }catch(e){} } return o; },
+  snapshot(){ const o={}; for(const k of CLOUD_KEYS){ try{ const v=localStorage.getItem(k); if(v!=null) o[k]=v; }catch(e){} } return o; },
   applyData(data){
     if(!data || typeof data!=='object') return;
-    Profile.d=Profile.clean(data.profile); Profile.saveLocal();
     for(const k of CLOUD_KEYS){ try{ if(typeof data[k]==='string') localStorage.setItem(k,data[k]); else localStorage.removeItem(k); }catch(e){} }
-    syncBotsToFighters(); TOURNEY.load(); buildGrid(); Eco.refreshChips();
+    syncBotsToFighters(); TOURNEY.load(); buildGrid(); Eco.changed();
   },
   async pull(){
     if(!this.sb || !this.user) return;
@@ -8971,14 +9061,14 @@ const Account={
         const p2=($('acc-pw2')||{}).value; if(!validPw(p2)) return this.say(ET('badPw'),false);
         this.busy=true; const {error}=await this.sb.auth.updateUser({password:p2}); if(error) throw error; this.recovery=false; this.say(ET('pwSet'));
       } else if(a==='out'){
-        this.busy=true; await this.push(); await this.sb.auth.signOut(); this.user=null;
+        this.busy=true; await this.push(); await this.sb.auth.signOut(); this.user=null; this.wallet=false; Profile.load();
         // back to this device's guest progress
         let g=null; try{ g=JSON.parse(localStorage.getItem('bw_guest_backup')||'null'); }catch(e){}
         this.applyData(g||{profile:null}); this.say('');
       } else if(a==='del'){
         if(!this.delArm){ this.delArm=true; this.render(); return; }
         this.busy=true; const {error}=await this.sb.rpc('delete_my_account'); if(error) throw error;
-        await this.sb.auth.signOut(); this.user=null; this.delArm=false;
+        await this.sb.auth.signOut(); this.user=null; this.wallet=false; this.delArm=false; Profile.load();
         let g=null; try{ g=JSON.parse(localStorage.getItem('bw_guest_backup')||'null'); }catch(e){}
         this.applyData(g||{profile:null}); this.say(ET('deleted'));
       }
@@ -8995,7 +9085,7 @@ const Account={
       <button class="btn orange" data-a="setpw">${ET('setPw')}</button></div>${msg}`;
     else if(this.user){
       const st=this.syncState==='busy'?ET('syncing'):this.syncState==='err'?ET('syncErr'):ET('synced');
-      body=`<div class="bl-box"><b>${escHtml(ET('signedAs')(this.user.email))}</b><p class="t-sub" style="text-align:left">${escHtml(st)}</p>
+      body=`<div class="bl-box"><b>${escHtml(ET('signedAs')(this.user.email))}</b><p class="t-sub" style="text-align:left">${escHtml(this.wallet?st:ET('netErr'))}</p>
         <p class="t-sub" style="text-align:left">🪙 ${Profile.d.coins.toLocaleString()} · ${escHtml(ET('slotsLine')(loadBots().length,Profile.d.botSlots))}</p>
         <button class="btn gray" data-a="out">${ET('signOut')}</button>
         <button class="btn gray bl-del ${this.delArm?'arm':''}" data-a="del">${this.delArm?ET('delSure'):ET('del')}</button></div>${msg}`;
@@ -9177,7 +9267,7 @@ const TOURNEY={
         st.streak++; st.bestStreak=Math.max(st.bestStreak,st.streak); text=TX('correct')(mt.pay.toLocaleString()); }
       else { ok=false; mt.pay=0; st.streak=0; text=TX('wrong'); }
       S.loyal[mt.pick]=(S.loyal[mt.pick]||0)+1;
-      if(mt.bet){ if(ok){ const win=Math.round(mt.bet*q.odds); Profile.add(win,'bet_win'); text+=' · '+ET('betWon')(win); } else text+=' · '+ET('betLost')(mt.bet); mt.betDone=true; }
+      if(mt.betId){ text+=' · '+(ok?ET('betWon')(Math.round(mt.bet*(mt.betOdds||q.odds))):ET('betLost')(mt.bet)); Eco.settleBet(mt, ok); }
     } else text=TX('nopick');
     mt.ok=ok;
     // records
@@ -9191,7 +9281,7 @@ const TOURNEY={
       const winners=st.rounds[st.r].map(x=>x.w);
       if(winners.length===1){ st.done=true; st.champion=winners[0];
         bwTrack('tournament_complete',{ size:st.size, champion:this.def(winners[0]).name, points:st.points, accuracy:st.picks?Math.round(st.correct/st.picks*100):0 }); S.tourneys=(S.tourneys||0)+1; S.best=Math.max(S.best||0,st.points); S.champs[winners[0]]=(S.champs[winners[0]]||0)+1; this.view='champ';
-        { const c=ECO.tourneyDone+ECO.tourneyPick*st.correct; Profile.add(c,'tournament'); setTimeout(()=>toast(ET('tDone')(c),'#b8860b'),400); } }
+        Eco.tourneyDone(st.size, st.correct); }
       else { const nx=[]; for(let i=0;i<winners.length;i+=2) nx.push({a:winners[i],b:winners[i+1],w:null,pick:null,pay:0,ok:null}); st.rounds.push(nx); st.r++; st.m=0; }
     }
     this.save();
@@ -9276,9 +9366,9 @@ const TOURNEY={
       <div class="t-row2 wrap"><span class="t-label">${TX('bonusTitle')}</span><span class="t-tags">${bon.join('')}</span></div>
       <div class="t-box"><div class="t-label">${TX('record')}</div>${bar(id)}${bar(opp)}</div>
       <div class="t-box"><div class="t-label">${TX('history')}</div>${hist}</div>
-      <div class="t-box"><div class="t-row2"><span class="t-label">${ET('bet')}</span><span class="t-label">🪙 ${Profile.d.coins.toLocaleString()}</span></div>
+      ${Eco.signed()?`<div class="t-box"><div class="t-row2"><span class="t-label">${ET('bet')}</span><span class="t-label">🪙 ${Profile.d.coins.toLocaleString()}</span></div>
         <div class="t-bets">${[0,10,50,100,250,500].map(v=>{ const have=Profile.d.coins+(mt.bet||0); return `<button class="t-bet ${this.betSel===v?'on':''}" data-t="bet" data-v="${v}" ${v>have||v>ECO.betMax?'disabled':''}>${v?v:ET('betNone')}</button>`; }).join('')}</div>
-        ${this.betSel?`<small class="t-betinfo">${ET('betInfo')(this.betSel,Math.round(this.betSel*q.odds))}</small>`:''}</div>
+        ${this.betSel?`<small class="t-betinfo">${ET('betInfo')(this.betSel,Math.round(this.betSel*q.odds))}</small>`:''}</div>`:Eco.on()?`<div class="t-box"><small class="t-betinfo" style="color:#6b6375">🪙 ${ET('betLogin')}</small></div>`:''}
       <div class="t-row2 btns"><button class="btn gray" data-t="closeSheet">${TX('cancel')}</button><button class="btn" style="background:#ffd23f" data-t="lock" data-id="${escHtml(id)}">${TX('lock')}</button></div></div>`;
   },
   vBracket(){
@@ -9326,14 +9416,13 @@ const TOURNEY={
       case 'sheet': this.sheet=btn.dataset.id; { const mt=this.cur(); this.betSel=mt.bet||0; } break;
       case 'bet': this.betSel=+btn.dataset.v; break;
       case 'closeSheet': this.sheet=null; break;
-      case 'lock': { const mt=this.cur();
-        if(mt.bet){ Profile.add(mt.bet,'bet_refund'); mt.bet=0; }
-        const stake=Math.min(this.betSel||0, ECO.betMax, Profile.d.coins);
-        if(stake>0 && Profile.spend(stake,'tournament_bet')){ mt.bet=stake; bwTrack('tournament_bet',{value:stake}); }
-        mt.pick=btn.dataset.id; bwTrack('tournament_pick',{ fighter:this.def(mt.pick).name }); this.sheet=null; this.save(); SFX.blip&&SFX.blip(); break; }
+      case 'lock': { const mt=this.cur(), pk=btn.dataset.id;
+        const stake=Eco.signed()?Math.min(this.betSel||0, ECO.betMax):0;
+        if(stake>0 || mt.betId) Eco.placeBet(mt, stake, this.quote(pk, pk===mt.a?mt.b:mt.a).odds);
+        mt.pick=pk; bwTrack('tournament_pick',{ fighter:this.def(mt.pick).name }); this.sheet=null; this.save(); SFX.blip&&SFX.blip(); break; }
       case 'watch': this.play(false); return;
       case 'instant': this.play(true); return;
-      case 'newT': if(this.newArm){ this.newArm=false; { const mt=st&&!st.done&&this.cur(); if(mt && mt.bet && !mt.w){ Profile.add(mt.bet,'bet_refund'); } } this.state=null; this.save(); this.view='setup'; this.initSetup(); } else this.newArm=true; break;
+      case 'newT': if(this.newArm){ this.newArm=false; { const mt=st&&!st.done&&this.cur(); if(mt && !mt.w) Eco.cancelBet(mt); } this.state=null; this.save(); this.view='setup'; this.initSetup(); } else this.newArm=true; break;
       case 'again': this.state=null; this.save(); this.view='setup'; this.initSetup(); break;
     }
     this.render();
