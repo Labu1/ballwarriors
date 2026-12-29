@@ -1,4 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://ballwarriors.com/</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://ballwarriors.com/</loc></url>
+  <url><loc>https://ballwarriors.com/guide.html</loc></url>
+  <url><loc>https://ballwarriors.com/fighters.html</loc></url>
+  <url><loc>https://ballwarriors.com/bosses.html</loc></url>
+  <url><loc>https://ballwarriors.com/stats.html</loc></url>
+  <url><loc>https://ballwarriors.com/lore.html</loc></url>
+  <url><loc>https://ballwarriors.com/about.html</loc></url>
+  <url><loc>https://ballwarriors.com/tr/guide.html</loc></url>
+  <url><loc>https://ballwarriors.com/tr/fighters.html</loc></url>
+  <url><loc>https://ballwarriors.com/tr/bosses.html</loc></url>
+  <url><loc>https://ballwarriors.com/tr/stats.html</loc></url>
+  <url><loc>https://ballwarriors.com/tr/lore.html</loc></url>
+  <url><loc>https://ballwarriors.com/tr/about.html</loc></url>
+  <url><loc>https://ballwarriors.com/privacy.html</loc></url>
 </urlset>
